@@ -1,0 +1,11 @@
+[Unit]
+Description=Push Hyprland fullscreen state to PhoneBox (AOD)
+After=phonebox.service
+
+[Service]
+ExecStart=/home/zenith/.local/bin/phonebox-hypr-fullscreen
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

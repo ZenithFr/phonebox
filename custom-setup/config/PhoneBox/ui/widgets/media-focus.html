@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- SHARED_CSS -->
+<style>
+  .wrap {
+    padding: 16px 20px;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .bg-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.72;
+    will-change: transform;
+  }
+  .mf-fill {
+    width: 100%;
+    transform-origin: left center;
+    will-change: transform;
+  }
+  .hdr, .body {
+    position: relative;
+    z-index: 2;
+  }
+  .hdr-r {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: none;
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .art-box {
+    width: 132px;
+    height: 132px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.94));
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex: none;
+  }
+  .art-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(100%) contrast(1.08);
+  }
+  .art-box svg {
+    width: 96px;
+    height: 96px;
+    display: block;
+  }
+  .info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+  .m-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--nb-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .m-artist {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--nb-muted);
+  }
+  .m-album {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .eq-row {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 14px;
+    margin-top: 4px;
+  }
+  .eq-b {
+    width: 2.5px;
+    height: 4px;
+    background: #ffffff;
+    border-radius: 1px;
+  }
+  .prog-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: none;
+  }
+  .prog-wrap .bar {
+    height: 5px;
+  }
+  .m-times {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--nb-muted);
+  }
+  .foot {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    flex: none;
+  }
+  .foot-l {
+    font-size: 10px;
+    color: var(--nb-muted);
+    letter-spacing: 0.08em;
+  }
+  .idle-hero {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .idle-disc {
+    width: 112px;
+    height: 112px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .idle-disc svg {
+    width: 80px;
+    height: 80px;
+    display: block;
+    opacity: 0.92;
+  }
+  .idle-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .idle-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-text);
+    line-height: 1.15;
+  }
+  .idle-wx {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--nb-text);
+  }
+  .idle-meta {
+    font-size: 11px;
+    color: var(--nb-muted);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    flex: none;
+  }
+  .stat-k {
+    font-size: 8.5px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--nb-muted);
+    font-weight: 700;
+  }
+  .stat-v {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--nb-text);
+    margin-top: 3px;
+  }
+  .stat-v.muted-v { color: var(--nb-muted); }
+</style>
+</head>
+<body>
+<div class="wrap" id="el-wrap">
+  <canvas class="bg-3d" id="el-3d" aria-hidden="true"></canvas>
+  <div class="hdr">
+    <span class="hdr-title trunc"><span class="hdr-dot"></span><span class="trunc" id="el-hdr">Media &amp; Ambient</span></span>
+    <div class="hdr-r" id="el-hdr-r"><span class="pill">Standby</span></div>
+  </div>
+  <div class="body" id="el-body"></div>
+</div>
+<!-- VENDOR_GSAP -->
+<!-- VENDOR_ANIME -->
+<!-- VENDOR_THREE -->
+<!-- SHARED_JS -->
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  let stateData = null;
+  let wxData = null;
+  let tokData = null;
+  let mediaPlaying = false;
+  let fastUntil = Date.now() + 2500;
+  let playPosBase = 0;
+  let playDur = 0;
+  let playStamp = 0;
+
+  let lastHdr = "";
+  let lastHdrR = "";
+  let lastBody = "";
+  let lastTrackKey = "";
+
+  const DISC_SVG =
+    `<svg class="spin-disc" viewBox="0 0 96 96" aria-hidden="true">` +
+      `<circle cx="48" cy="48" r="44" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.34)" stroke-width="1.5"/>` +
+      `<circle cx="48" cy="48" r="35" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>` +
+      `<circle cx="48" cy="48" r="27" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>` +
+      `<circle cx="48" cy="48" r="19" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>` +
+      `<circle cx="48" cy="48" r="14" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="1.5"/>` +
+      `<circle cx="48" cy="48" r="3.6" fill="#000000" stroke="#ffffff" stroke-width="1.2"/>` +
+    `</svg>`;
+
+  const fmtDur = (sec) => {
+    const n = Number(sec);
+    if (!Number.isFinite(n) || n < 0) return "0:00";
+    const s = Math.floor(n);
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    if (h > 0) return h + ":" + String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    return m + ":" + String(r).padStart(2, "0");
+  };
+
+  const setHeader = (title, rightHtml) => {
+    const hdr = $("el-hdr");
+    const hdrR = $("el-hdr-r");
+    if (hdr && lastHdr !== title) {
+      lastHdr = title;
+      hdr.textContent = title;
+    }
+    if (hdrR && lastHdrR !== rightHtml) {
+      lastHdrR = rightHtml;
+      hdrR.innerHTML = rightHtml;
+    }
+  };
+
+  const animateStage = () => {
+    try {
+      const body = $("el-body");
+      if (!body) return;
+      if (body.querySelectorAll) {
+        pbFx.staggerIn(body.querySelectorAll(".stage, .idle-hero, .card"), { stagger: 0.05, duration: 0.42 });
+      }
+      if (typeof anime !== "undefined" && body.querySelectorAll) {
+        const bars = body.querySelectorAll(".eq-b");
+        if (bars && bars.length) {
+          anime.remove(bars);
+          anime({
+            targets: bars,
+            height: ["3px", "14px"],
+            duration: 360,
+            delay: anime.stagger(85),
+            direction: "alternate",
+            loop: true,
+            easing: "easeInOutQuad"
+          });
+        }
+        const discs = body.querySelectorAll(".spin-disc");
+        if (discs && discs.length) {
+          anime.remove(discs);
+          anime({
+            targets: discs,
+            rotate: mediaPlaying ? "360deg" : "0deg",
+            duration: 9000,
+            loop: mediaPlaying,
+            easing: "linear"
+          });
+        }
+      }
+    } catch (_) {}
+  };
+
+  const setBody = (html, trackKey) => {
+    const body = $("el-body");
+    if (!body || lastBody === html) return;
+    lastBody = html;
+    body.innerHTML = html;
+    if (trackKey !== lastTrackKey) {
+      lastTrackKey = trackKey;
+      fastUntil = Date.now() + 2400;
+      animateStage();
+      if (mediaPlaying) startProgress60Hz();
+    }
+  };
+
+  const readAudio = (s) => {
+    const a = s && s.audio && typeof s.audio === "object" ? s.audio : null;
+    if (!a) return { txt: "–", cls: "pill", muted: false };
+    if (a.muted) return { txt: "MUTED", cls: "pill err", muted: true };
+    if (a.volume != null && Number.isFinite(Number(a.volume))) {
+      const v = Math.max(0, Math.min(100, Math.round(Number(a.volume))));
+      return { txt: "VOL " + v + "%", cls: "pill", muted: false, val: v + "%" };
+    }
+    return { txt: "–", cls: "pill", muted: false };
+  };
+
+  const render = () => {
+    const m = stateData && stateData.media;
+    const isNotifPseudo = m && String(m.app || "").startsWith("🔔 ");
+    const aud = readAudio(stateData);
+    const host = stateData && stateData.host ? String(stateData.host).toUpperCase() : "DESKTOP";
+
+    if (m && !isNotifPseudo && (m.title || m.artist)) {
+      const playing = Boolean(m.playing || m.status === "Playing" || m.state === "playing");
+      mediaPlaying = playing;
+      const appPill = m.app ? `<span class="pill">${esc(m.app)}</span>` : "";
+      const stPill = `<span class="pill ${playing ? "run" : ""}">${playing ? "Playing" : "Paused"}</span>`;
+      setHeader("Now Playing", appPill + stPill);
+
+      const rawArt = m.artworkDataUrl || m.artDataUrl || m.artwork;
+      const hasDataImg = typeof rawArt === "string" && rawArt.startsWith("data:image/");
+      const artHtml = hasDataImg
+        ? `<img src="${esc(rawArt)}" alt="">`
+        : DISC_SVG;
+
+      const pos = Number(m.positionSec ?? m.position ?? 0);
+      const dur = Number(m.durationSec ?? m.duration ?? 0);
+      playPosBase = Number.isFinite(pos) ? pos : 0;
+      playDur = Number.isFinite(dur) ? dur : 0;
+      playStamp = Date.now();
+      const frac = dur > 0 ? Math.max(0, Math.min(1, pos / dur)) : 0;
+      const eqHtml = playing
+        ? `<div class="eq-row"><span class="eq-b"></span><span class="eq-b"></span><span class="eq-b"></span><span class="eq-b"></span><span class="eq-b"></span></div>`
+        : "";
+
+      const progHtml = dur > 0
+        ? `<div class="prog-wrap">` +
+            `<div class="bar"><div class="fill mf-fill" id="mf-fill" style="transform:scaleX(${esc(frac.toFixed(4))})"></div></div>` +
+            `<div class="m-times mono tnum"><span id="mf-pos">${esc(fmtDur(pos))}</span><span>${esc(fmtDur(dur))}</span></div>` +
+          `</div>`
+        : `<div class="prog-wrap">` +
+            `<div class="bar"><div class="fill" style="width:100%;opacity:0.35"></div></div>` +
+            `<div class="m-times mono tnum"><span>${playing ? "Live stream" : "Paused"}</span><span>–</span></div>` +
+          `</div>`;
+
+      const audioHtml = aud.txt !== "–"
+        ? `<span class="${esc(aud.cls)} mono tnum">${esc(aud.txt)}</span>`
+        : "";
+
+      const html =
+        `<div class="stage">` +
+          `<div class="art-box">${artHtml}</div>` +
+          `<div class="info">` +
+            `<div class="m-title">${esc(m.title || "Unknown track")}</div>` +
+            (m.artist ? `<div class="m-artist trunc">${esc(m.artist)}</div>` : "") +
+            (m.album ? `<div class="m-album trunc">${esc(m.album)}</div>` : "") +
+            eqHtml +
+          `</div>` +
+        `</div>` +
+        progHtml +
+        `<div class="foot">` +
+          `<span class="foot-l mono tnum trunc">${esc(host)} AUDIO</span>` +
+          audioHtml +
+        `</div>`;
+      setBody(html, "play:" + (m.title || "") + "|" + (m.artist || "") + "|" + (playing ? "1" : "0"));
+      return;
+    }
+
+    mediaPlaying = false;
+    playDur = 0;
+    setHeader("Media & Ambient", `<span class="pill">Standby</span>`);
+    const wx = wxData && wxData.ok ? wxData : null;
+    const tempTxt = wx && wx.temp != null && Number.isFinite(Number(wx.temp))
+      ? Math.round(Number(wx.temp)) + (wx.unit || "°C")
+      : null;
+    const wxHead = wx ? [tempTxt, wx.label].filter(Boolean).join(" ") : "Ambient Desk Ready";
+    const wxParts = [];
+    if (wx && wx.city) wxParts.push(wx.city);
+    if (wx && wx.humidity != null && Number.isFinite(Number(wx.humidity))) {
+      wxParts.push("Humidity " + Math.round(Number(wx.humidity)) + "%");
+    }
+    if (wx && wx.wind != null) wxParts.push("Wind " + wx.wind);
+    const wxMeta = wxParts.join(" · ") || "Waiting for playback or weather";
+
+    const d1Total = tokData && tokData.total && tokData.total.d1 ? tokData.total.d1.total : null;
+    const tokStr = d1Total != null ? fmtTok(d1Total) : "–";
+    const upSec = stateData && stateData.pc ? stateData.pc.uptimeSec : null;
+    const upStr = fmtUptime(upSec);
+    const audioVal = aud.muted ? "Muted" : (aud.val || "–");
+
+    const idleHtml =
+      `<div class="idle-hero">` +
+        `<div class="idle-disc">${DISC_SVG}</div>` +
+        `<div class="idle-copy">` +
+          `<div class="idle-title">No active media</div>` +
+          `<div class="idle-wx trunc">${esc(wxHead)}</div>` +
+          `<div class="idle-meta trunc">${esc(wxMeta)}</div>` +
+        `</div>` +
+      `</div>` +
+      `<div class="stats-grid">` +
+        `<div class="card">` +
+          `<div class="stat-k">PC Audio</div>` +
+          `<div class="stat-v mono tnum ${aud.muted ? "muted-v" : ""}">${esc(audioVal)}</div>` +
+        `</div>` +
+        `<div class="card">` +
+          `<div class="stat-k">Today Tokens</div>` +
+          `<div class="stat-v mono tnum">${esc(tokStr)}</div>` +
+        `</div>` +
+        `<div class="card">` +
+          `<div class="stat-k">PC Uptime</div>` +
+          `<div class="stat-v mono tnum">${esc(upStr)}</div>` +
+        `</div>` +
+      `</div>`;
+    setBody(idleHtml, "idle");
+  };
+
+  let lastPosSecShown = -1;
+  let progTimer = 0;
+  const startProgress60Hz = () => {
+    if (progTimer) return;
+    const step = () => {
+      progTimer = 0;
+      if (!mediaPlaying || playDur <= 0 || (typeof document !== "undefined" && document.hidden)) return;
+      const pos = Math.min(playDur, playPosBase + (Date.now() - playStamp) / 1000);
+      const fillEl = $("mf-fill");
+      if (fillEl && fillEl.style) {
+        fillEl.style.transform = "scaleX(" + Math.max(0, Math.min(1, pos / playDur)).toFixed(4) + ")";
+      }
+      const secInt = Math.floor(pos);
+      if (secInt !== lastPosSecShown) {
+        lastPosSecShown = secInt;
+        const posEl = $("mf-pos");
+        if (posEl) posEl.textContent = fmtDur(secInt);
+      }
+      progTimer = setTimeout(step, 250);
+    };
+    if (mediaPlaying && playDur > 0 && !(typeof document !== "undefined" && document.hidden)) {
+      progTimer = setTimeout(step, 250);
+    }
+  };
+
+  const initThreeBackdrop = () => {
+    try {
+      if (typeof THREE === "undefined") return;
+      const canvas = $("el-3d");
+      const wrap = $("el-wrap");
+      if (!canvas || !wrap || !canvas.getContext) return;
+      const gl = canvas.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
+      if (!gl) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false, powerPreference: "low-power" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.85));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(44, 1.6, 0.1, 100);
+      camera.position.z = 5.6;
+
+      const knot = new THREE.TorusKnotGeometry(1.45, 0.34, 32, 6);
+      const wire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(knot),
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.11 })
+      );
+      wire.position.x = 0.85;
+      scene.add(wire);
+
+      const resize = () => {
+        const rect = wrap.getBoundingClientRect ? wrap.getBoundingClientRect() : { width: 520, height: 340 };
+        const w = Math.max(120, Math.round(rect.width || 520));
+        const h = Math.max(100, Math.round(rect.height || 340));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      resize();
+      if (window.addEventListener) window.addEventListener("resize", resize);
+
+      let lastTime = 0;
+      let rafId = 0;
+      let idleTimer = 0;
+      const schedule = (delayMs) => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        if (delayMs <= 16) {
+          if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(animate);
+        } else {
+          idleTimer = setTimeout(() => {
+            idleTimer = 0;
+            if (!(typeof document !== "undefined" && document.hidden) && typeof requestAnimationFrame === "function") {
+              rafId = requestAnimationFrame(animate);
+            }
+          }, delayMs);
+        }
+      };
+      const animate = (now) => {
+        rafId = 0;
+        if (typeof document !== "undefined" && document.hidden) return;
+        const dt = lastTime ? Math.min(0.12, Math.max(0.001, (now - lastTime) * 0.001)) : 0.033;
+        lastTime = now;
+        const spd = mediaPlaying ? 0.45 : 0.12;
+        wire.rotation.y += dt * spd;
+        wire.rotation.x += dt * spd * 0.45;
+        renderer.render(scene, camera);
+        const stepMs = Date.now() < fastUntil ? 16 : (mediaPlaying ? 33 : 85);
+        schedule(stepMs);
+      };
+      const startLoop = () => {
+        if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+        if (!rafId && typeof requestAnimationFrame === "function" && !(typeof document !== "undefined" && document.hidden)) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(animate);
+        }
+      };
+      if (typeof document !== "undefined" && document.addEventListener) {
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+            if (progTimer) { clearTimeout(progTimer); progTimer = 0; }
+          } else {
+            fastUntil = Date.now() + 1600;
+            startLoop();
+            if (mediaPlaying) startProgress60Hz();
+          }
+        });
+      }
+      startLoop();
+    } catch (_) {}
+  };
+
+  render();
+  initThreeBackdrop();
+  startProgress60Hz();
+
+  if (typeof phonebox !== "undefined" && phonebox.on) {
+    phonebox.on("state", (s) => {
+      stateData = s || null;
+      render();
+    });
+    phonebox.on("push", (p) => {
+      if (!p || typeof p !== "object") return;
+      if (p.weather && p.weather.data !== undefined) wxData = p.weather.data;
+      if (p.tokenusage && p.tokenusage.data !== undefined) tokData = p.tokenusage.data;
+      render();
+    });
+  }
+})();
+</script>
+</body>
+</html>

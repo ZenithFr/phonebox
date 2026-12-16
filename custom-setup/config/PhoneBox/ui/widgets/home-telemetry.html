@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- SHARED_CSS -->
+<style>
+  .wrap {
+    position: relative;
+    padding: 10px 14px;
+    gap: 6px;
+  }
+  .spark-host {
+    position: absolute;
+    top: 46%;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: auto;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hdr, .cols {
+    position: relative;
+    z-index: 1;
+  }
+  .hdr-r {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cols {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .lbl {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--nb-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .val {
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--nb-text);
+  }
+  .val.warn { color: #d4d4d4; }
+  .val.hot {
+    color: #ffffff;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .sub {
+    font-size: 9.5px;
+    color: var(--nb-muted);
+    line-height: 1.15;
+  }
+  .net-v {
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--nb-text);
+  }
+  .net-up {
+    color: var(--nb-muted);
+    font-weight: 600;
+  }
+  .sw-pill {
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 7.5px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="el-wrap">
+  <div class="spark-host" id="el-spark" aria-hidden="true"></div>
+
+  <div class="hdr">
+    <span class="hdr-title"><span class="hdr-dot"></span><span>Telemetry</span></span>
+    <span class="hdr-r">
+      <span class="loader-dots" id="el-load"><span class="loader-dot"></span><span class="loader-dot"></span><span class="loader-dot"></span></span>
+      <span class="muted mono tnum" id="el-host">System</span>
+    </span>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="lbl">CPU</div>
+      <div class="val mono tnum" id="el-cpu">–</div>
+      <div class="sub mono tnum trunc" id="el-temp">–</div>
+    </div>
+    <div class="col">
+      <div class="lbl">RAM <span class="sw-pill mono tnum" id="el-sw" style="display:none"></span></div>
+      <div class="val mono tnum" id="el-ram">–</div>
+      <div class="sub mono tnum trunc" id="el-ram-tot">–</div>
+    </div>
+    <div class="col">
+      <div class="lbl">NET</div>
+      <div class="net-v mono tnum trunc" id="el-down">↓ –</div>
+      <div class="net-v net-up mono tnum trunc" id="el-up">↑ –</div>
+    </div>
+    <div class="col">
+      <div class="lbl">PING</div>
+      <div class="val mono tnum" id="el-ping">–</div>
+      <div class="sub mono tnum trunc" id="el-ping-sub">–</div>
+    </div>
+  </div>
+</div>
+<!-- VENDOR_GSAP -->
+<!-- VENDOR_ANIME -->
+<!-- VENDOR_BKLIT -->
+<!-- SHARED_JS -->
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const MAX_SAMPLES = 36;
+  const samples = [];
+  const cache = {};
+  let sparkRoot = null;
+  let sparkVal = 0;
+  let isHidden = false;
+
+  const setText = (id, val) => {
+    if (cache[id] === val) return;
+    cache[id] = val;
+    const el = $(id);
+    if (el) el.textContent = val;
+  };
+
+  const renderBklitSpark = () => {
+    try {
+      if (typeof BklitUI === "undefined" || !BklitUI.React || !BklitUI.createRoot) return;
+      const mount = $("el-spark");
+      if (!mount || samples.length < 2) return;
+      if (!sparkRoot) sparkRoot = BklitUI.createRoot(mount);
+
+      const R = BklitUI.React;
+      const { LiveLineChart, LiveLine } = BklitUI;
+      sparkRoot.render(
+        R.createElement(
+          LiveLineChart,
+          {
+            data: samples,
+            value: sparkVal,
+            dataKey: "value",
+            window: 38,
+            numXTicks: 4,
+            nowOffsetUnits: 0.3,
+            lerpSpeed: 0.08,
+            exaggerate: false,
+            yDomain: [0, 100],
+            idleMs: 75,
+            paused: isHidden,
+            margin: { top: 4, right: 2, bottom: 2, left: 2 },
+            style: { width: "100%", height: "100%", opacity: 0.34 }
+          },
+          R.createElement(LiveLine, {
+            dataKey: "value",
+            stroke: "#ffffff",
+            strokeWidth: 1.5,
+            fill: false,
+            pulse: false,
+            dotSize: 2.5,
+            badge: false
+          })
+        )
+      );
+    } catch (_) {}
+  };
+
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("visibilitychange", () => {
+      isHidden = Boolean(document.hidden);
+      renderBklitSpark();
+    });
+  }
+
+  const render = (s) => {
+    const pc = s && s.pc ? s.pc : null;
+    const ping = s && s.ping ? s.ping : null;
+    const host = s && s.host ? String(s.host) : "System";
+    setText("el-host", host);
+
+    const loadEl = $("el-load");
+    if (loadEl && pc) loadEl.style.display = "none";
+
+    if (pc && pc.cpu != null && Number.isFinite(Number(pc.cpu))) {
+      const cpu = Math.max(0, Math.min(100, Number(pc.cpu)));
+      const nowSec = Date.now() / 1000;
+      if (!samples.length) samples.push({ time: nowSec - 2, value: cpu });
+      samples.push({ time: nowSec, value: cpu });
+      if (samples.length > MAX_SAMPLES) samples.shift();
+      sparkVal = cpu;
+      renderBklitSpark();
+
+      const cpuEl = $("el-cpu");
+      if (cpuEl) {
+        pbFx.tweenNum("cpu", cpuEl, cpu, (v) => Math.round(v) + "%");
+        const cls = "val mono tnum" + (cpu >= 90 ? " hot" : (cpu >= 75 ? " warn" : ""));
+        if (cache.cpuCls !== cls) { cache.cpuCls = cls; cpuEl.className = cls; }
+      }
+    } else {
+      setText("el-cpu", "–");
+    }
+
+    const temp = pc && pc.cpuTemp != null && Number.isFinite(Number(pc.cpuTemp)) ? Math.round(Number(pc.cpuTemp)) + "°C" : "–";
+    setText("el-temp", temp);
+
+    if (pc && pc.ramUsedGb != null) {
+      setText("el-ram", fmtGb(pc.ramUsedGb));
+      setText("el-ram-tot", pc.ramTotalGb != null ? "/ " + fmtGb(pc.ramTotalGb) : "–");
+    } else {
+      setText("el-ram", "–");
+      setText("el-ram-tot", "–");
+    }
+
+    const swEl = $("el-sw");
+    const swVal = pc && pc.swapUsedGb != null ? Number(pc.swapUsedGb) : 0;
+    if (swEl) {
+      if (Number.isFinite(swVal) && swVal > 0.05) {
+        const swTxt = "SW " + fmtGb(swVal);
+        if (cache.sw !== swTxt) {
+          cache.sw = swTxt;
+          swEl.textContent = swTxt;
+          swEl.style.display = "inline-block";
+        }
+      } else if (cache.sw !== "none") {
+        cache.sw = "none";
+        swEl.style.display = "none";
+      }
+    }
+
+    setText("el-down", pc && pc.netDownBps != null ? "↓ " + fmtB(pc.netDownBps) + "/s" : "↓ –");
+    setText("el-up", pc && pc.netUpBps != null ? "↑ " + fmtB(pc.netUpBps) + "/s" : "↑ –");
+
+    if (ping && ping.ms != null && Number.isFinite(Number(ping.ms))) {
+      const pingEl = $("el-ping");
+      if (pingEl) pbFx.tweenNum("ping", pingEl, Number(ping.ms), (v) => Math.round(v) + "ms");
+      const loss = Number(ping.lossPct || 0);
+      const sub = loss > 0
+        ? loss + "% loss"
+        : (ping.avgMs != null && Number.isFinite(Number(ping.avgMs)) ? "avg " + Math.round(Number(ping.avgMs)) + "ms" : "–");
+      setText("el-ping-sub", sub);
+    } else {
+      setText("el-ping", "–");
+      setText("el-ping-sub", "–");
+    }
+  };
+
+  pbFx.pulseLoader($("el-wrap"));
+  if (document.querySelectorAll) pbFx.staggerIn(document.querySelectorAll(".col"), { stagger: 0.04, duration: 0.4 });
+
+  if (typeof phonebox !== "undefined" && phonebox.on) {
+    phonebox.on("state", render);
+  }
+})();
+</script>
+</body>
+</html>

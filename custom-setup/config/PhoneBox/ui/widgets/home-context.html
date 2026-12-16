@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- SHARED_CSS -->
+<style>
+  .wrap {
+    padding: 12px 14px;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+  .notif {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    min-width: 0;
+    flex: none;
+  }
+  .notif.show {
+    display: flex;
+  }
+  .notif-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1;
+  }
+  .notif-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .notif-sum {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--nb-text);
+  }
+  .notif-body {
+    font-size: 10px;
+    color: var(--nb-muted);
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .aw-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .aw-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+  .aw-l {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+  .aw-r {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+  .aw-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--nb-text);
+  }
+  .aw-prog {
+    font-size: 10.5px;
+    color: var(--nb-text);
+    opacity: 0.9;
+  }
+  .aw-res {
+    font-size: 10px;
+    color: var(--nb-muted);
+    line-height: 1.25;
+  }
+  .focus-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    min-width: 0;
+  }
+  .focus-win {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--nb-text);
+  }
+  .media-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+    min-width: 0;
+    height: 100%;
+  }
+  .m-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+  .eq-b {
+    width: 2px;
+    height: 12px;
+    background: #ffffff;
+    border-radius: 1px;
+    transform-origin: bottom center;
+    transform: scaleY(0.35);
+  }
+  .m-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--nb-text);
+    line-height: 1.2;
+  }
+  .m-sub {
+    font-size: 12px;
+    color: var(--nb-muted);
+    margin-top: 3px;
+  }
+  .m-prog {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .m-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--nb-muted);
+  }
+  .idle-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+    height: 100%;
+    min-height: 0;
+  }
+  .idle-wx {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .idle-temp {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--nb-text);
+    line-height: 1.1;
+  }
+  .idle-lbl {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--nb-muted);
+  }
+  .idle-meta {
+    font-size: 10px;
+    color: var(--nb-muted);
+    text-align: right;
+  }
+  .idle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .stat-k {
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--nb-muted);
+    font-weight: 700;
+  }
+  .stat-v {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--nb-text);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="notif" id="el-notif"></div>
+  <div class="hdr">
+    <span class="hdr-title trunc"><span class="hdr-dot"></span><span class="trunc" id="el-hdr">Context</span></span>
+    <span class="pill" id="el-badge">Idle</span>
+  </div>
+  <div class="body" id="el-body"></div>
+</div>
+<!-- VENDOR_GSAP -->
+<!-- VENDOR_ANIME -->
+<!-- SHARED_JS -->
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  let notifData = null;
+  let awData = null;
+  let stateData = null;
+  let wxData = null;
+  let tokData = null;
+
+  let lastNotifHtml = "";
+  let lastNotifClass = "";
+  let lastHdr = "";
+  let lastBadgeKey = "";
+  let lastBodyHtml = "";
+
+  const fmtDur = (sec) => {
+    const n = Number(sec);
+    if (!Number.isFinite(n) || n < 0) return "0:00";
+    const s = Math.floor(n);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ":" + String(r).padStart(2, "0");
+  };
+
+  const animateEq = () => {
+    try {
+      if (typeof anime === "undefined") return;
+      const body = $("el-body");
+      if (!body || !body.querySelectorAll) return;
+      const bars = body.querySelectorAll(".eq-b");
+      if (!bars || !bars.length) return;
+      anime.remove(bars);
+      anime({
+        targets: bars,
+        scaleY: [0.25, 1],
+        duration: 460,
+        delay: anime.stagger(90),
+        direction: "alternate",
+        loop: 12,
+        easing: "easeInOutQuad"
+      });
+    } catch (_) {}
+  };
+
+  let notifExpiryTimer = 0;
+  const renderNotif = () => {
+    if (notifExpiryTimer) {
+      clearTimeout(notifExpiryTimer);
+      notifExpiryTimer = 0;
+    }
+    const el = $("el-notif");
+    if (!el) return;
+    const n = notifData;
+    const nowSec = Date.now() / 1000;
+    const exp = n && n.expiresAt != null ? Number(n.expiresAt) : null;
+    const alive = Boolean(n && n.active === true && (exp == null || !Number.isFinite(exp) || nowSec < exp));
+
+    if (!alive) {
+      if (lastNotifClass !== "notif") {
+        lastNotifClass = "notif";
+        el.className = lastNotifClass;
+      }
+      if (lastNotifHtml !== "") {
+        lastNotifHtml = "";
+        el.innerHTML = "";
+      }
+      return;
+    }
+
+    if (exp != null && Number.isFinite(exp)) {
+      const waitMs = Math.max(120, Math.round((exp - nowSec) * 1000) + 50);
+      notifExpiryTimer = setTimeout(renderNotif, waitMs);
+    }
+
+    const html =
+      `<div class="notif-main">` +
+        `<div class="notif-top">` +
+          `<span class="pill run">${esc(n.app || "Notice")}</span>` +
+          `<span class="notif-sum trunc">${esc(n.summary || "")}</span>` +
+        `</div>` +
+        (n.body ? `<div class="notif-body trunc">${esc(n.body)}</div>` : "") +
+      `</div>`;
+
+    const justShown = lastNotifClass !== "notif show";
+    if (justShown) {
+      lastNotifClass = "notif show";
+      el.className = lastNotifClass;
+    }
+    if (html !== lastNotifHtml) {
+      lastNotifHtml = html;
+      el.innerHTML = html;
+      pbFx.staggerIn(el, { y: -8, duration: 0.36 });
+    }
+  };
+
+  const setHeader = (title, badgeText, badgeCls) => {
+    const hdr = $("el-hdr");
+    const badge = $("el-badge");
+    if (hdr && lastHdr !== title) {
+      lastHdr = title;
+      hdr.textContent = title;
+    }
+    const bKey = badgeText + "|" + badgeCls;
+    if (badge && lastBadgeKey !== bKey) {
+      lastBadgeKey = bKey;
+      badge.textContent = badgeText;
+      badge.className = badgeCls;
+    }
+  };
+
+  const setBody = (html, modeTag) => {
+    const body = $("el-body");
+    if (!body || html === lastBodyHtml) return;
+    const modeChanged = body.getAttribute("data-mode") !== modeTag;
+    body.setAttribute("data-mode", modeTag);
+    lastBodyHtml = html;
+    body.innerHTML = html;
+    if (modeChanged && body.querySelectorAll) {
+      pbFx.staggerIn(body.querySelectorAll(".card, .focus-strip"), { stagger: 0.05, duration: 0.4 });
+    }
+    animateEq();
+  };
+
+  const renderFocusBar = () => {
+    const win = awData && awData.activeWindow;
+    const ws = awData && awData.activeWs != null ? awData.activeWs : (win && win.ws != null ? win.ws : null);
+    if (!win && ws == null) return "";
+    const clsTxt = win && win.class ? win.class : (ws != null ? "Hyprland" : "Focus");
+    const titleTxt = win && win.title ? win.title : "Workspace active";
+    const cnt = awData && awData.wsWindowCount != null ? Number(awData.wsWindowCount) : 0;
+    return (
+      `<div class="focus-strip">` +
+        `<span class="pill">${ws != null ? "WS " + esc(ws) : "FOCUS"}</span>` +
+        `<span class="focus-win trunc">${esc(clsTxt)} — ${esc(titleTxt)}</span>` +
+        (cnt > 0 ? `<span class="muted mono tnum" style="font-size:9px;flex:none">${esc(cnt)}w</span>` : "") +
+      `</div>`
+    );
+  };
+
+  const render = () => {
+    renderNotif();
+
+    const items = (awData && awData.active !== false && Array.isArray(awData.items)) ? awData.items : [];
+    if (items.length > 0) {
+      const runningCount = items.filter((it) => String(it && it.status || "").toLowerCase() === "running").length;
+      const badgeTxt = runningCount > 0 ? runningCount + " active" : items.length + " recent";
+      const badgeCls = runningCount > 0 ? "pill run" : (awData && awData.movedAway ? "pill away" : "pill");
+      setHeader("Agent Work", badgeTxt, badgeCls);
+
+      const cards = items.slice(0, 2).map((it) => {
+        if (!it || typeof it !== "object") return "";
+        const stRaw = String(it.status || "done").toLowerCase();
+        const stPill = stRaw === "running" ? "run" : (stRaw === "error" || stRaw === "failed" ? "err" : "");
+        const stLbl = stRaw === "running" ? "RUN" : (stRaw === "error" || stRaw === "failed" ? "ERR" : (it.status || "OK"));
+        const toolLbl = it.tool === "opencode" ? "OC" : (it.tool === "agy" ? "AGY" : (it.tool || "AGENT"));
+        const ago = it.updatedAt ? fmtAgo(it.updatedAt) : "";
+        return (
+          `<div class="card aw-card">` +
+            `<div class="aw-top">` +
+              `<div class="aw-l">` +
+                `<span class="pill">${esc(toolLbl)}</span>` +
+                `<span class="aw-title trunc">${esc(it.title || it.tool || "Session")}</span>` +
+              `</div>` +
+              `<div class="aw-r">` +
+                (it.ws != null ? `<span class="pill">WS ${esc(it.ws)}</span>` : "") +
+                (it.away ? `<span class="pill away">AWAY</span>` : "") +
+                `<span class="pill ${esc(stPill)}">${esc(stLbl)}</span>` +
+                (ago ? `<span class="muted mono tnum" style="font-size:9.5px">${esc(ago)}</span>` : "") +
+              `</div>` +
+            `</div>` +
+            (it.progress ? `<div class="aw-prog mono trunc">${esc(it.progress)}</div>` : "") +
+            (it.result ? `<div class="aw-res trunc">${esc(it.result)}</div>` : "") +
+          `</div>`
+        );
+      }).join("");
+      const focusStrip = items.length === 1 ? renderFocusBar() : "";
+      setBody(cards + focusStrip, "agent");
+      return;
+    }
+
+    const m = stateData && stateData.media;
+    const isNotifPseudo = m && String(m.app || "").startsWith("🔔 ");
+    if (m && !isNotifPseudo && (m.title || m.artist)) {
+      const playing = Boolean(m.playing || m.status === "Playing" || m.state === "playing");
+      setHeader("Now Playing", playing ? "Playing" : "Paused", "pill" + (playing ? " run" : ""));
+      const pos = Number(m.positionSec ?? m.position ?? 0);
+      const dur = Number(m.durationSec ?? m.duration ?? 0);
+      const pct = dur > 0 ? Math.max(0, Math.min(100, (pos / dur) * 100)) : 0;
+      const sub = [m.artist, m.album].filter(Boolean).join(" — ") || "";
+      const appBadge = m.app ? `<span class="pill">${esc(m.app)}</span>` : "";
+      const eq = playing ? `<span class="eq-bars"><span class="eq-b"></span><span class="eq-b"></span><span class="eq-b"></span></span>` : "";
+      const html =
+        `<div class="card media-box">` +
+          `<div class="m-meta">${appBadge}${eq}</div>` +
+          `<div>` +
+            `<div class="m-title trunc">${esc(m.title || "Unknown track")}</div>` +
+            (sub ? `<div class="m-sub trunc">${esc(sub)}</div>` : "") +
+          `</div>` +
+          (dur > 0
+            ? `<div class="m-prog">` +
+                `<div class="bar"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div>` +
+                `<div class="m-times mono tnum"><span>${esc(fmtDur(pos))}</span><span>${esc(fmtDur(dur))}</span></div>` +
+              `</div>`
+            : "") +
+        `</div>`;
+      setBody(html, "media");
+      return;
+    }
+
+    setHeader("Workspace & Status", "Calm", "pill");
+    const wx = wxData && wxData.ok ? wxData : null;
+    const tempTxt = wx && wx.temp != null && Number.isFinite(Number(wx.temp))
+      ? Math.round(Number(wx.temp)) + (wx.unit || "°C")
+      : "–";
+    const wxHead = wx ? tempTxt : "–";
+    const wxSub = wx ? (wx.label || wx.city || "Weather") : "Waiting for telemetry";
+    const wxMetaParts = [];
+    if (wx && wx.city) wxMetaParts.push(wx.city);
+    if (wx && wx.humidity != null) wxMetaParts.push("Hum " + Math.round(Number(wx.humidity)) + "%");
+    if (wx && wx.wind != null) wxMetaParts.push("Wind " + wx.wind);
+    const wxMeta = wxMetaParts.join(" · ") || "–";
+
+    const d1Total = tokData && tokData.total && tokData.total.d1 ? tokData.total.d1.total : null;
+    const tokStr = d1Total != null ? fmtTok(d1Total) : "–";
+    const upSec = stateData && stateData.pc ? stateData.pc.uptimeSec : null;
+    const upStr = fmtUptime(upSec);
+
+    const focusStrip = renderFocusBar();
+    const idleHtml =
+      `<div class="idle-box">` +
+        focusStrip +
+        `<div class="card idle-wx">` +
+          `<div style="min-width:0">` +
+            `<div class="idle-temp mono tnum">${esc(wxHead)}</div>` +
+            `<div class="idle-lbl trunc">${esc(wxSub)}</div>` +
+          `</div>` +
+          `<div class="idle-meta trunc">${esc(wxMeta)}</div>` +
+        `</div>` +
+        `<div class="idle-grid">` +
+          `<div class="card">` +
+            `<div class="stat-k">Today Tokens</div>` +
+            `<div class="stat-v mono tnum">${esc(tokStr)}</div>` +
+          `</div>` +
+          `<div class="card">` +
+            `<div class="stat-k">PC Uptime</div>` +
+            `<div class="stat-v mono tnum">${esc(upStr)}</div>` +
+          `</div>` +
+        `</div>` +
+      `</div>`;
+    setBody(idleHtml, "idle");
+  };
+
+  render();
+
+  if (typeof phonebox !== "undefined" && phonebox.on) {
+    phonebox.on("push", (p) => {
+      if (!p || typeof p !== "object") return;
+      if (p.notif && p.notif.data !== undefined) {
+        notifData = p.notif.data;
+      }
+      if (p.agentwork && p.agentwork.data !== undefined) awData = p.agentwork.data;
+      if (p.weather && p.weather.data !== undefined) wxData = p.weather.data;
+      if (p.tokenusage && p.tokenusage.data !== undefined) tokData = p.tokenusage.data;
+      render();
+    });
+    phonebox.on("state", (s) => {
+      stateData = s || null;
+      render();
+    });
+  }
+})();
+</script>
+</body>
+</html>

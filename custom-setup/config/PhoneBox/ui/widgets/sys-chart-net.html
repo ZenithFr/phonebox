@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- SHARED_CSS -->
+<style>
+  .wrap { padding: 12px 14px; gap: 8px; }
+  .legend { display: inline-flex; align-items: center; gap: 10px; font-size: 10px; white-space: nowrap; flex: none; }
+  .leg-i { display: inline-flex; align-items: center; gap: 4px; color: var(--nb-text); font-weight: 700; white-space: nowrap; }
+  .leg-s { width: 10px; height: 2px; background: #ffffff; display: inline-block; }
+  .leg-d { width: 10px; height: 0; border-top: 2px dashed #9e9e9e; display: inline-block; }
+  .chart-frame {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+  .chart-host {
+    width: 100%;
+    height: 100%;
+  }
+  .y-cap {
+    position: absolute;
+    left: 2px;
+    font-size: 9px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.34);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .y-top { top: 2px; }
+  .y-bot { bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="el-wrap">
+  <div class="hdr">
+    <span class="hdr-title trunc"><span class="hdr-dot"></span><span>Network</span><span class="muted trunc" id="el-host" style="font-weight:500;letter-spacing:0.06em"></span></span>
+    <span class="legend mono tnum">
+      <span class="leg-i"><span class="leg-s"></span><span id="el-d">↓ –</span></span>
+      <span class="leg-i" style="color:var(--nb-muted)"><span class="leg-d"></span><span id="el-u">↑ –</span></span>
+    </span>
+  </div>
+  <div class="chart-frame">
+    <div class="chart-host" id="el-chart"></div>
+    <span class="y-cap y-top mono tnum" aria-hidden="true">5M</span>
+    <span class="y-cap y-bot mono tnum" aria-hidden="true">0</span>
+  </div>
+</div>
+<!-- VENDOR_BKLIT -->
+<!-- SHARED_JS -->
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const MAX_POINTS = 90;
+  const series = [];
+  let root = null;
+  let currentDownKb = 0;
+  let isHidden = false;
+
+  const renderReact = () => {
+    try {
+      if (typeof BklitUI === "undefined" || !BklitUI.React || !BklitUI.createRoot) return;
+      const mount = $("el-chart");
+      if (!mount) return;
+      if (!root) root = BklitUI.createRoot(mount);
+
+      const R = BklitUI.React;
+      const { LiveLineChart, LiveLine, Grid, ShimmeringText } = BklitUI;
+
+      if (!series.length) {
+        root.render(
+          R.createElement(
+            "div",
+            {
+              style: {
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "11px",
+                color: "var(--nb-muted)"
+              }
+            },
+            ShimmeringText
+              ? R.createElement(ShimmeringText, { text: "Streaming network flow…", duration: 1.4, paused: isHidden })
+              : "Streaming network flow…"
+          )
+        );
+        return;
+      }
+
+      root.render(
+        R.createElement(
+          LiveLineChart,
+          {
+            data: series,
+            value: currentDownKb,
+            dataKey: "value",
+            window: 45,
+            numXTicks: 5,
+            nowOffsetUnits: 0.35,
+            lerpSpeed: 0.08,
+            exaggerate: false,
+            yDomain: [0, 5120],
+            paused: isHidden,
+            margin: { top: 6, right: 4, bottom: 2, left: 4 },
+            style: { width: "100%", height: "100%" }
+          },
+          R.createElement(Grid, { horizontal: true, vertical: false, numTicksRows: 3, stroke: "rgba(255,255,255,0.08)" }),
+          R.createElement(LiveLine, {
+            dataKey: "value",
+            stroke: "#ffffff",
+            strokeWidth: 1.8,
+            fill: true,
+            pulse: true,
+            dotSize: 3.5,
+            badge: false
+          })
+        )
+      );
+    } catch (_) {}
+  };
+
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("visibilitychange", () => {
+      isHidden = Boolean(document.hidden);
+      renderReact();
+    });
+  }
+
+  renderReact();
+
+  if (typeof phonebox !== "undefined" && phonebox.on) {
+    phonebox.on("state", (s) => {
+      const pc = s && s.pc;
+      if (!pc) return;
+      const hEl = $("el-host");
+      if (hEl && s.host) hEl.textContent = String(s.host);
+
+      const dn = Math.max(0, Number(pc.netDownBps || 0));
+      const up = Math.max(0, Number(pc.netUpBps || 0));
+      const dnKb = dn / 1024;
+
+      const t = Date.now() / 1000;
+      if (!series.length) {
+        series.push({ time: t - 2, value: dnKb });
+      }
+      series.push({ time: t, value: dnKb });
+      if (series.length > MAX_POINTS) series.shift();
+      currentDownKb = dnKb;
+
+      const dEl = $("el-d");
+      const uEl = $("el-u");
+      if (dEl) dEl.textContent = "↓ " + fmtB(dn) + "/s";
+      if (uEl) uEl.textContent = "↑ " + fmtB(up) + "/s";
+      renderReact();
+    });
+  }
+})();
+</script>
+</body>
+</html>

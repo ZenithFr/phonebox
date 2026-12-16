@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- SHARED_CSS -->
+<style>
+  .wrap {
+    padding: 12px 14px;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .hdr-r {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cpu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    flex: none;
+  }
+  .cpu-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--nb-text);
+    line-height: 1.15;
+    min-width: 0;
+  }
+  .metric {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .m-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 10px;
+    min-width: 0;
+  }
+  .m-lbl {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--nb-muted);
+    flex: none;
+  }
+  .m-val {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--nb-text);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .foot {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 9.5px;
+    color: var(--nb-muted);
+    min-width: 0;
+    flex: none;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="el-wrap">
+  <div class="hdr">
+    <span class="hdr-title"><span class="hdr-dot"></span><span>Host Telemetry</span></span>
+    <span class="hdr-r">
+      <span class="loader-dots" id="el-load"><span class="loader-dot"></span><span class="loader-dot"></span></span>
+      <span class="muted mono tnum" id="el-up">UP –</span>
+    </span>
+  </div>
+
+  <div class="cpu-row">
+    <div class="cpu-name trunc" id="el-cpuname">–</div>
+    <span class="pill" id="el-ws" style="display:none;padding:1px 5px;font-size:8.5px">WS</span>
+  </div>
+
+  <div class="metric fx-in">
+    <div class="m-top">
+      <span class="m-lbl">CPU</span>
+      <span class="m-val mono tnum trunc" id="el-cpu">–</span>
+    </div>
+    <div class="bar"><div class="fill" id="bar-cpu" style="width:0%"></div></div>
+  </div>
+
+  <div class="split fx-in">
+    <div class="metric">
+      <div class="m-top">
+        <span class="m-lbl">RAM</span>
+        <span class="m-val mono tnum trunc" id="el-ram">–</span>
+      </div>
+      <div class="bar"><div class="fill" id="bar-ram" style="width:0%"></div></div>
+    </div>
+    <div class="metric">
+      <div class="m-top">
+        <span class="m-lbl">SWAP</span>
+        <span class="m-val mono tnum trunc" id="el-swp">–</span>
+      </div>
+      <div class="bar"><div class="fill" id="bar-swp" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="metric fx-in">
+    <div class="m-top">
+      <span class="m-lbl" id="el-disk-lbl">DISK /</span>
+      <span class="m-val mono tnum trunc" id="el-disk">–</span>
+    </div>
+    <div class="bar"><div class="fill" id="bar-disk" style="width:0%"></div></div>
+  </div>
+
+  <div class="foot mono tnum fx-in">
+    <span class="trunc" id="el-net">↓ – ↑ –</span>
+    <span class="trunc" id="el-ping">Ping –</span>
+  </div>
+</div>
+<!-- VENDOR_GSAP -->
+<!-- VENDOR_ANIME -->
+<!-- SHARED_JS -->
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const cache = {};
+
+  const setText = (id, val) => {
+    if (cache[id] === val) return;
+    cache[id] = val;
+    const el = $(id);
+    if (el) el.textContent = val;
+  };
+
+  const setBar = (id, pct) => {
+    const p = Math.max(0, Math.min(100, Number.isFinite(pct) ? pct : 0));
+    const w = p.toFixed(1) + "%";
+    if (cache[id] === w) return;
+    cache[id] = w;
+    const el = $(id);
+    if (el) pbFx.tweenWidth(el, p);
+  };
+
+  const shortCpu = (raw) => {
+    if (!raw) return "–";
+    return String(raw)
+      .replace(/\(R\)|\(TM\)|\(tm\)/g, "")
+      .replace(/\bCPU\b/gi, "")
+      .replace(/\s+/g, " ")
+      .trim() || "–";
+  };
+
+  const render = (s) => {
+    const pc = s && s.pc ? s.pc : null;
+    const ping = s && s.ping ? s.ping : null;
+    const loadEl = $("el-load");
+    if (loadEl && pc) loadEl.style.display = "none";
+
+    setText("el-up", "UP " + fmtUptime(pc ? pc.uptimeSec : null));
+    setText("el-cpuname", shortCpu(pc ? pc.cpuName : null));
+
+    if (pc && pc.cpu != null && Number.isFinite(Number(pc.cpu))) {
+      const cpu = Number(pc.cpu);
+      const temp = pc.cpuTemp != null && Number.isFinite(Number(pc.cpuTemp)) ? " · " + Math.round(Number(pc.cpuTemp)) + "°C" : "";
+      setText("el-cpu", Math.round(cpu) + "%" + temp);
+      setBar("bar-cpu", cpu);
+    } else {
+      setText("el-cpu", "–");
+      setBar("bar-cpu", 0);
+    }
+
+    if (pc && pc.ramUsedGb != null && pc.ramTotalGb != null && Number(pc.ramTotalGb) > 0) {
+      const used = Number(pc.ramUsedGb);
+      const tot = Number(pc.ramTotalGb);
+      setText("el-ram", fmtGb(used) + "/" + fmtGb(tot));
+      setBar("bar-ram", (used / tot) * 100);
+    } else {
+      setText("el-ram", "–");
+      setBar("bar-ram", 0);
+    }
+
+    if (pc && pc.swapUsedGb != null && pc.swapTotalGb != null && Number(pc.swapTotalGb) > 0) {
+      const used = Number(pc.swapUsedGb);
+      const tot = Number(pc.swapTotalGb);
+      setText("el-swp", fmtGb(used) + "/" + fmtGb(tot));
+      setBar("bar-swp", (used / tot) * 100);
+    } else {
+      setText("el-swp", "–");
+      setBar("bar-swp", 0);
+    }
+
+    const disks = pc && Array.isArray(pc.disks) ? pc.disks : [];
+    const rootDisk = disks.find((d) => d && d.name === "/") || disks[0] || null;
+    if (rootDisk && rootDisk.usedGb != null && rootDisk.totalGb != null && Number(rootDisk.totalGb) > 0) {
+      const used = Number(rootDisk.usedGb);
+      const tot = Number(rootDisk.totalGb);
+      const pct = Math.round((used / tot) * 100);
+      setText("el-disk-lbl", "DISK " + (rootDisk.name || "/"));
+      setText("el-disk", fmtGb(used) + " / " + fmtGb(tot) + " (" + pct + "%)");
+      setBar("bar-disk", pct);
+    } else {
+      setText("el-disk-lbl", "DISK /");
+      setText("el-disk", "–");
+      setBar("bar-disk", 0);
+    }
+
+    if (pc && (pc.netDownBps != null || pc.netUpBps != null)) {
+      setText("el-net", "↓" + fmtB(pc.netDownBps || 0) + "/s ↑" + fmtB(pc.netUpBps || 0) + "/s");
+    } else {
+      setText("el-net", "↓ – ↑ –");
+    }
+
+    if (ping && ping.ms != null && Number.isFinite(Number(ping.ms))) {
+      const loss = Number(ping.lossPct || 0);
+      setText("el-ping", Math.round(Number(ping.ms)) + "ms" + (loss > 0 ? " (" + loss + "%)" : ""));
+    } else {
+      setText("el-ping", "Ping –");
+    }
+  };
+
+  pbFx.pulseLoader($("el-wrap"));
+  if (document.querySelectorAll) pbFx.staggerIn(document.querySelectorAll(".fx-in"), { stagger: 0.05, duration: 0.42 });
+
+  let disconnectSent = false;
+  setInterval(() => {
+    if (typeof pbLink !== "undefined" && pbLink.isOffline(10000)) {
+      if (!disconnectSent && typeof phonebox !== "undefined" && phonebox.goto) {
+        disconnectSent = true;
+        phonebox.goto("clock");
+      }
+    } else if (disconnectSent) {
+      disconnectSent = false;
+    }
+  }, 2000);
+
+  if (typeof phonebox !== "undefined" && phonebox.on) {
+    phonebox.on("state", render);
+    phonebox.on("push", (p) => {
+      const aw = p && p.agentwork && p.agentwork.data;
+      const el = $("el-ws");
+      if (!el) return;
+      if (aw && aw.activeWs != null) {
+        const txt = "WS " + String(aw.activeWs) + (aw.wsWindowCount ? " · " + aw.wsWindowCount + "w" : "");
+        if (cache.ws !== txt) {
+          cache.ws = txt;
+          el.textContent = txt;
+          el.style.display = "inline-flex";
+        }
+      } else if (cache.ws !== "none") {
+        cache.ws = "none";
+        el.style.display = "none";
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 <h1 align="center">PhoneBox</h1>
 
+> **Custom fork:** this fork carries our Monochrome Noir HUD setup under [`custom-setup/`](custom-setup/README.md) — passive pure-B/W dashboard widgets, PC bridge/scripts, systemd units, and **no background wallpaper**.
+
 <p align="center">
   <b>English</b> ·
   <a href="docs/README.tr.md">Türkçe</a> ·

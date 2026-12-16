@@ -1,0 +1,12 @@
+{
+  "name": "phonebox-bklit-bundle",
+  "private": true,
+  "dependencies": {
+    "@kivacore/bklit": "^0.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

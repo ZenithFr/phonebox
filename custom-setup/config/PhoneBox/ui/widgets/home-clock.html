@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- SHARED_CSS -->
+<style>
+  .wrap {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .bg-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.72;
+    will-change: transform, opacity;
+  }
+  .meta-top,
+  .hero,
+  .shell {
+    position: relative;
+    z-index: 2;
+  }
+  .meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    flex: none;
+  }
+  .date {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--nb-muted);
+    white-space: nowrap;
+  }
+  .meta-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex: none;
+  }
+  .wx-pill {
+    max-width: 132px;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--nb-text);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  .bat {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--nb-text);
+    white-space: nowrap;
+    flex: none;
+  }
+  .bat.low { color: #e5e5e5; }
+  .bat svg {
+    width: 17px;
+    height: 10px;
+    display: block;
+    flex: none;
+  }
+  .hero {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .clock-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+    line-height: 1;
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+  .hm {
+    font-size: clamp(38px, 26vh, 56px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    color: var(--nb-text);
+  }
+  .clock-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+  }
+  .ampm {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--nb-text);
+    line-height: 1;
+  }
+  .sec {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--nb-muted);
+    line-height: 1;
+  }
+  .aod-tag {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+    white-space: nowrap;
+  }
+  .shell {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: none;
+    min-width: 0;
+  }
+  .sh-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sh-badges {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .sh-ago {
+    font-size: 9.5px;
+    color: var(--nb-muted);
+    flex: none;
+  }
+  .sh-cmd {
+    font-size: 10.5px;
+    line-height: 1.25;
+    color: var(--nb-text);
+  }
+  .sh-cmd-pre {
+    color: var(--nb-muted);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="el-wrap">
+  <canvas class="bg-3d" id="el-3d" aria-hidden="true"></canvas>
+
+  <div class="meta-top fx-in" id="el-meta-top">
+    <span class="date trunc" id="el-date">–</span>
+    <div class="meta-right">
+      <span class="pill" id="el-ws" style="display:none">WS</span>
+      <span class="pill wx-pill trunc" id="el-wx">–</span>
+      <span class="bat tnum" id="el-bat" style="display:none"></span>
+    </div>
+  </div>
+
+  <div class="hero fx-in">
+    <div class="clock-row mono tnum" id="el-clock">
+      <span class="hm" id="el-hm">--:--</span>
+      <div class="clock-side" id="el-clock-side">
+        <span class="ampm" id="el-ampm">--</span>
+        <span class="sec" id="el-sec">:00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="aod-tag mono" id="el-aod-tag">AOD · STANDBY</div>
+
+  <div class="shell fx-in" id="el-shell">
+    <div class="sh-top">
+      <div class="sh-badges">
+        <span class="pill" id="sh-tool">SHELL</span>
+        <span class="pill" id="sh-st">IDLE</span>
+        <span class="loader-dots" id="sh-load" style="display:none">
+          <span class="loader-dot"></span><span class="loader-dot"></span><span class="loader-dot"></span>
+        </span>
+      </div>
+      <span class="sh-ago mono tnum" id="sh-ago"></span>
+    </div>
+    <div class="sh-cmd mono trunc"><span class="sh-cmd-pre">$ </span><span id="sh-cmd">No recent command</span></div>
+  </div>
+</div>
+<!-- VENDOR_GSAP -->
+<!-- VENDOR_ANIME -->
+<!-- VENDOR_THREE -->
+<!-- SHARED_JS -->
+<script>
+(() => {
+  if (typeof window !== "undefined") window.__pbCustomAod = true;
+  const $ = (id) => document.getElementById(id);
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  let latestShell = null;
+  let batState = null;
+  let wxFromPush = false;
+  let aodActive = false;
+  let fastUntil = Date.now() + 2600;
+  let disconnectSent = false;
+  let lastBatKey = "";
+  let lastWxText = "";
+  let lastWsText = "";
+  let lastDateText = "";
+  let lastHm = "";
+  let lastSec = "";
+  let lastAmpm = "";
+  let lastAgo = "";
+  let lastShellKey = "";
+
+  const setText = (id, val) => {
+    const el = $(id);
+    if (el && el.textContent !== val) el.textContent = val;
+  };
+
+  const animateClockToAod = (active) => {
+    const next = Boolean(active);
+    if (next === aodActive) return;
+    aodActive = next;
+    fastUntil = Date.now() + 2200;
+    try {
+      const meta = $("el-meta-top");
+      const shell = $("el-shell");
+      const canvas = $("el-3d");
+      const clock = $("el-clock");
+      const side = $("el-clock-side");
+      const tag = $("el-aod-tag");
+
+      if (typeof gsap !== "undefined") {
+        if (next) {
+          gsap.to([meta, shell], { opacity: 0, y: (i) => (i === 0 ? -8 : 10), duration: 0.44, ease: "power2.inOut", overwrite: "auto" });
+          gsap.to(canvas, { opacity: 0.08, duration: 0.65, ease: "power2.out", overwrite: "auto" });
+          gsap.to(side, { opacity: 0.35, duration: 0.45, ease: "power2.out", overwrite: "auto" });
+          gsap.to(clock, { scale: 1.24, opacity: 0.56, duration: 0.78, ease: "power3.inOut", overwrite: "auto" });
+          gsap.to(tag, { opacity: 0.55, duration: 0.55, delay: 0.25, ease: "power2.out", overwrite: "auto" });
+        } else {
+          gsap.to(tag, { opacity: 0, duration: 0.25, overwrite: "auto" });
+          gsap.to([meta, shell], { opacity: 1, y: 0, duration: 0.46, ease: "power3.out", overwrite: "auto" });
+          gsap.to(canvas, { opacity: 0.72, duration: 0.6, ease: "power2.out", overwrite: "auto" });
+          gsap.to(side, { opacity: 1, duration: 0.42, ease: "power2.out", overwrite: "auto" });
+          gsap.to(clock, { scale: 1, opacity: 1, duration: 0.52, ease: "back.out(1.2)", overwrite: "auto" });
+        }
+      } else {
+        if (meta && meta.style) meta.style.opacity = next ? "0" : "1";
+        if (shell && shell.style) shell.style.opacity = next ? "0" : "1";
+        if (clock && clock.style) clock.style.opacity = next ? "0.55" : "1";
+      }
+    } catch (_) {}
+  };
+
+  const renderBat = (level, charging) => {
+    const el = $("el-bat");
+    if (!el) return;
+    if (level == null || !Number.isFinite(Number(level))) {
+      if (lastBatKey !== "none") {
+        lastBatKey = "none";
+        el.style.display = "none";
+      }
+      return;
+    }
+    const pct = Math.max(0, Math.min(100, Math.round(Number(level))));
+    const chg = Boolean(charging);
+    const key = pct + "|" + (chg ? "1" : "0");
+    if (key === lastBatKey) return;
+    lastBatKey = key;
+
+    const cls = chg ? "chg" : (pct <= 20 ? "low" : "");
+    const fillCol = chg ? "#ffffff" : (pct <= 20 ? "#d4d4d4" : "#ffffff");
+    const fillW = Math.max(1.5, (12 * pct) / 100).toFixed(1);
+    el.className = "bat tnum" + (cls ? " " + cls : "");
+    el.style.display = "inline-flex";
+    el.innerHTML =
+      `<svg viewBox="0 0 20 11" aria-hidden="true">` +
+      `<rect x="0.8" y="0.8" width="15.4" height="9.4" rx="2" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.2"/>` +
+      `<rect x="17" y="3.3" width="2" height="4.4" rx="0.8" fill="rgba(255,255,255,0.6)"/>` +
+      `<rect x="2.5" y="2.5" width="${esc(fillW)}" height="6" rx="1" fill="${esc(fillCol)}"/>` +
+      `</svg>` +
+      `<span>${esc(pct)}%${chg ? "+" : ""}</span>`;
+  };
+
+  const renderWeather = (wx) => {
+    const el = $("el-wx");
+    if (!el) return;
+    if (!wx || (wx.ok === false)) {
+      if (lastWxText !== "–") {
+        lastWxText = "–";
+        el.textContent = "–";
+      }
+      return;
+    }
+    const cur = (wx.current && typeof wx.current === "object") ? wx.current : wx;
+    const temp = cur.temp != null && Number.isFinite(Number(cur.temp))
+      ? Math.round(Number(cur.temp)) + (cur.unit || wx.unit || "°C")
+      : null;
+    const city = cur.city || wx.city || "";
+    const text = temp ? [temp, city].filter(Boolean).join(" ") : (city || "–");
+    if (text !== lastWxText) {
+      lastWxText = text;
+      el.textContent = text;
+    }
+  };
+
+  const renderWs = (ws) => {
+    const el = $("el-ws");
+    if (!el) return;
+    if (ws == null) {
+      if (lastWsText !== "none") {
+        lastWsText = "none";
+        el.style.display = "none";
+      }
+      return;
+    }
+    const txt = "WS " + String(ws);
+    if (txt !== lastWsText) {
+      lastWsText = txt;
+      el.textContent = txt;
+      el.style.display = "inline-flex";
+    }
+  };
+
+  const renderShell = (sh) => {
+    const toolEl = $("sh-tool");
+    const stEl = $("sh-st");
+    const cmdEl = $("sh-cmd");
+    const loadEl = $("sh-load");
+    if (!toolEl || !stEl || !cmdEl) return;
+
+    if (!sh) {
+      const key = "idle";
+      if (key !== lastShellKey) {
+        lastShellKey = key;
+        toolEl.textContent = "SHELL";
+        stEl.textContent = "IDLE";
+        stEl.className = "pill";
+        if (loadEl) loadEl.style.display = "none";
+        cmdEl.textContent = "No recent AGY / OpenCode command";
+      }
+      if (lastAgo !== "") {
+        lastAgo = "";
+        setText("sh-ago", "");
+      }
+      return;
+    }
+
+    const tool = sh.tool === "opencode" ? "OC" : "AGY";
+    const stRaw = String(sh.status || "done").toLowerCase();
+    const stTxt = stRaw === "running" ? "RUN" : (stRaw === "error" || stRaw === "failed" ? "ERR" : "OK");
+    const stCls = stRaw === "running" ? "pill run" : (stRaw === "error" || stRaw === "failed" ? "pill err" : "pill");
+    const cmdTxt = sh.summary ? (sh.summary + " · " + (sh.command || "")) : (sh.command || "–");
+    const key = tool + "|" + stTxt + "|" + cmdTxt;
+    if (key !== lastShellKey) {
+      lastShellKey = key;
+      toolEl.textContent = tool;
+      stEl.textContent = stTxt;
+      stEl.className = stCls;
+      cmdEl.textContent = cmdTxt;
+      if (loadEl) {
+        loadEl.style.display = stRaw === "running" ? "inline-flex" : "none";
+        if (stRaw === "running") pbFx.pulseLoader($("el-shell"));
+      }
+      try {
+        if (typeof gsap !== "undefined") {
+          gsap.fromTo($("sh-cmd"), { opacity: 0.45, x: -4 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" });
+        }
+      } catch (_) {}
+    }
+    const ago = sh.at ? fmtAgo(sh.at) : "";
+    if (ago !== lastAgo) {
+      lastAgo = ago;
+      setText("sh-ago", ago);
+    }
+  };
+
+  const tick = () => {
+    const n = new Date();
+    let h = n.getHours();
+    const ap = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    const hm = h + ":" + String(n.getMinutes()).padStart(2, "0");
+    const sec = ":" + String(n.getSeconds()).padStart(2, "0");
+    const dt = DAYS[n.getDay()] + ", " + MONS[n.getMonth()] + " " + n.getDate();
+
+    if (hm !== lastHm) {
+      lastHm = hm;
+      setText("el-hm", hm);
+      try {
+        if (typeof gsap !== "undefined" && !aodActive) {
+          gsap.fromTo($("el-hm"), { scale: 0.96, opacity: 0.72 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power2.out" });
+        }
+      } catch (_) {}
+    }
+    if (sec !== lastSec) {
+      lastSec = sec;
+      setText("el-sec", sec);
+    }
+    if (ap !== lastAmpm) { lastAmpm = ap; setText("el-ampm", ap); }
+    if (dt !== lastDateText) { lastDateText = dt; setText("el-date", dt); }
+
+    if (latestShell && latestShell.at) {
+      const ago = fmtAgo(latestShell.at);
+      if (ago !== lastAgo) { lastAgo = ago; setText("sh-ago", ago); }
+    }
+
+    if (typeof pbLink !== "undefined" && pbLink.isOffline(10000)) {
+      if (!disconnectSent && typeof phonebox !== "undefined" && phonebox.goto) {
+        disconnectSent = true;
+        phonebox.goto("clock");
+      }
+    } else if (disconnectSent) {
+      disconnectSent = false;
+    }
+  };
+
+  const initThreeBackdrop = () => {
+    try {
+      if (typeof THREE === "undefined") return;
+      const canvas = $("el-3d");
+      const wrap = $("el-wrap");
+      if (!canvas || !wrap || !canvas.getContext) return;
+      const gl = canvas.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
+      if (!gl) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false, powerPreference: "low-power" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.75));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1.6, 0.1, 100);
+      camera.position.z = 5.4;
+
+      const geoIco = new THREE.IcosahedronGeometry(2.05, 1);
+      const edges = new THREE.EdgesGeometry(geoIco);
+      const wire = new THREE.LineSegments(
+        edges,
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.13 })
+      );
+      scene.add(wire);
+
+      const ptsCount = 32;
+      const posArr = new Float32Array(ptsCount * 3);
+      for (let i = 0; i < ptsCount; i++) {
+        const a = (i / ptsCount) * Math.PI * 2;
+        const r = 2.65 + (i % 3) * 0.22;
+        posArr[i * 3] = Math.cos(a) * r;
+        posArr[i * 3 + 1] = Math.sin(a * 2) * 0.42;
+        posArr[i * 3 + 2] = Math.sin(a) * r * 0.55;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
+      const ringPts = new THREE.Points(
+        pGeo,
+        new THREE.PointsMaterial({ color: 0xffffff, size: 0.055, transparent: true, opacity: 0.35 })
+      );
+      scene.add(ringPts);
+
+      const resize = () => {
+        const rect = wrap.getBoundingClientRect ? wrap.getBoundingClientRect() : { width: 400, height: 300 };
+        const w = Math.max(120, Math.round(rect.width || 400));
+        const h = Math.max(100, Math.round(rect.height || 300));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      resize();
+      if (window.addEventListener) window.addEventListener("resize", resize);
+
+      let lastTime = 0;
+      let rafId = 0;
+      let idleTimer = 0;
+      const schedule = (delayMs) => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        if (delayMs <= 16) {
+          if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(animate);
+        } else {
+          idleTimer = setTimeout(() => {
+            idleTimer = 0;
+            if (!(typeof document !== "undefined" && document.hidden) && typeof requestAnimationFrame === "function") {
+              rafId = requestAnimationFrame(animate);
+            }
+          }, delayMs);
+        }
+      };
+      const animate = (now) => {
+        rafId = 0;
+        if (typeof document !== "undefined" && document.hidden) return;
+        const dt = lastTime ? Math.min(0.18, Math.max(0.001, (now - lastTime) * 0.001)) : 0.05;
+        lastTime = now;
+        const mult = aodActive ? 0.25 : 1;
+        wire.rotation.y += dt * 0.16 * mult;
+        wire.rotation.x += dt * 0.065 * mult;
+        ringPts.rotation.y -= dt * 0.12 * mult;
+        ringPts.rotation.z = Math.sin(now * 0.0004) * 0.14;
+        renderer.render(scene, camera);
+        const stepMs = Date.now() < fastUntil ? 16 : (aodActive ? 150 : 50);
+        schedule(stepMs);
+      };
+      const startLoop = () => {
+        if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+        if (!rafId && typeof requestAnimationFrame === "function" && !(typeof document !== "undefined" && document.hidden)) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(animate);
+        }
+      };
+      if (typeof document !== "undefined" && document.addEventListener) {
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+          } else {
+            fastUntil = Date.now() + 1800;
+            startLoop();
+          }
+        });
+      }
+      startLoop();
+    } catch (_) {}
+  };
+
+  if (typeof navigator !== "undefined" && navigator.getBattery) {
+    navigator.getBattery().then((b) => {
+      const update = () => {
+        batState = { level: b.level * 100, charging: b.charging };
+        renderBat(batState.level, batState.charging);
+      };
+      update();
+      if (b.addEventListener) {
+        b.addEventListener("levelchange", update);
+        b.addEventListener("chargingchange", update);
+      }
+    }).catch(() => {});
+  }
+
+  tick();
+  setInterval(tick, 1000);
+  initThreeBackdrop();
+  if (document.querySelectorAll) pbFx.staggerIn(document.querySelectorAll(".fx-in"), { stagger: 0.06, duration: 0.5 });
+
+  if (typeof phonebox !== "undefined" && phonebox.on) {
+    phonebox.on("push", (p) => {
+      if (!p || typeof p !== "object") return;
+      if (p.fullscreen !== undefined && p.fullscreen !== null) {
+        const fs = p.fullscreen && typeof p.fullscreen === "object" && "data" in p.fullscreen
+          ? Boolean(p.fullscreen.data)
+          : Boolean(p.fullscreen);
+        animateClockToAod(fs);
+      }
+      const pb = p.phonebat && p.phonebat.data;
+      if (pb && pb.ok && !batState) {
+        renderBat(pb.level, pb.charging);
+      }
+      const wx = p.weather && p.weather.data;
+      if (wx && wx.ok) {
+        wxFromPush = true;
+        renderWeather(wx);
+      }
+      const aw = p.agentwork && p.agentwork.data;
+      if (aw !== undefined) {
+        latestShell = (aw && aw.latestShell) ? aw.latestShell : null;
+        renderShell(latestShell);
+        renderWs(aw && aw.activeWs != null ? aw.activeWs : null);
+      }
+    });
+
+    phonebox.on("weather", (w) => {
+      if (!wxFromPush && w) {
+        renderWeather(w);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

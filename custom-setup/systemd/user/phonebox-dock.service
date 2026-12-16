@@ -1,0 +1,16 @@
+[Unit]
+Description=PhoneBox dock lifecycle (wake, keep touch lock alive, sleep on shutdown)
+After=phonebox.service
+Requires=phonebox.service
+Before=shutdown.target reboot.target sleep.target
+
+[Service]
+Type=simple
+ExecStart=/home/zenith/.local/bin/phonebox-dock watch
+ExecStop=/home/zenith/.local/bin/phonebox-dock down
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=12
+
+[Install]
+WantedBy=default.target

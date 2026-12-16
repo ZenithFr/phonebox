@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- SHARED_CSS -->
+<style>
+  .wrap {
+    padding: 16px 20px;
+    gap: 12px;
+    justify-content: space-between;
+    background: #000000;
+  }
+  .bg-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.58;
+    will-change: transform, opacity;
+  }
+  .top-row,
+  .hero,
+  .bot-row {
+    position: relative;
+    z-index: 2;
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: none;
+  }
+  .date-lg {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--nb-muted);
+  }
+  .top-r {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--nb-text);
+  }
+  .bat svg {
+    width: 19px;
+    height: 11px;
+    display: block;
+  }
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 0;
+  }
+  .clock-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    line-height: 1;
+    will-change: transform, opacity;
+  }
+  .hm {
+    font-size: clamp(72px, 38vh, 136px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: #ffffff;
+  }
+  .clock-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+  }
+  .ampm {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #ffffff;
+  }
+  .sec {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--nb-muted);
+  }
+  .bot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 8px;
+    font-size: 10.5px;
+    color: var(--nb-muted);
+    flex: none;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="el-wrap">
+  <canvas class="bg-3d" id="el-3d" aria-hidden="true"></canvas>
+
+  <div class="top-row fx-in" id="el-top">
+    <span class="date-lg trunc" id="el-date">–</span>
+    <div class="top-r">
+      <span class="pill" id="el-link">CLIENT CLOCK</span>
+      <span class="bat mono tnum" id="el-bat" style="display:none"></span>
+    </div>
+  </div>
+
+  <div class="hero fx-in">
+    <div class="clock-row mono tnum" id="el-clock">
+      <span class="hm" id="el-hm">--:--</span>
+      <div class="clock-side" id="el-side">
+        <span class="ampm" id="el-ampm">--</span>
+        <span class="sec" id="el-sec">:00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bot-row mono tnum fx-in" id="el-bot">
+    <span id="el-mode">STANDALONE LOCAL TIME</span>
+    <span><span id="el-host"></span> · <span id="el-tz">LOCAL</span></span>
+  </div>
+</div>
+<!-- VENDOR_GSAP -->
+<!-- VENDOR_ANIME -->
+<!-- VENDOR_THREE -->
+<!-- SHARED_JS -->
+<script>
+(() => {
+  if (typeof window !== "undefined") window.__pbCustomAod = true;
+  const $ = (id) => document.getElementById(id);
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  let aodActive = false;
+  let fastUntil = Date.now() + 2600;
+  let wasOffline = false;
+  let lastHm = "";
+  let lastSec = "";
+  let lastAmpm = "";
+  let lastDate = "";
+  let lastBat = "";
+  let lastLinkTxt = "";
+
+  const setText = (id, val) => {
+    const el = $(id);
+    if (el && el.textContent !== val) el.textContent = val;
+  };
+
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz) setText("el-tz", tz.toUpperCase());
+  } catch (_) {}
+
+  const animateAod = (active) => {
+    const next = Boolean(active);
+    if (next === aodActive) return;
+    aodActive = next;
+    fastUntil = Date.now() + 2200;
+    try {
+      const top = $("el-top");
+      const bot = $("el-bot");
+      const clock = $("el-clock");
+      const side = $("el-side");
+      const canvas = $("el-3d");
+      if (typeof gsap !== "undefined") {
+        if (next) {
+          gsap.to([top, bot], { opacity: 0, duration: 0.45, ease: "power2.inOut", overwrite: "auto" });
+          gsap.to(canvas, { opacity: 0.06, duration: 0.65, ease: "power2.out", overwrite: "auto" });
+          gsap.to(side, { opacity: 0.3, duration: 0.45, overwrite: "auto" });
+          gsap.to(clock, { scale: 1.08, opacity: 0.48, duration: 0.78, ease: "power3.inOut", overwrite: "auto" });
+        } else {
+          gsap.to([top, bot], { opacity: 1, duration: 0.45, ease: "power3.out", overwrite: "auto" });
+          gsap.to(canvas, { opacity: 0.58, duration: 0.6, overwrite: "auto" });
+          gsap.to(side, { opacity: 1, duration: 0.4, overwrite: "auto" });
+          gsap.to(clock, { scale: 1, opacity: 1, duration: 0.52, ease: "back.out(1.2)", overwrite: "auto" });
+        }
+      }
+    } catch (_) {}
+  };
+
+  const renderBat = (level, charging) => {
+    const el = $("el-bat");
+    if (!el) return;
+    if (level == null || !Number.isFinite(Number(level))) return;
+    const pct = Math.max(0, Math.min(100, Math.round(Number(level))));
+    const chg = Boolean(charging);
+    const key = pct + "|" + (chg ? "1" : "0");
+    if (key === lastBat) return;
+    lastBat = key;
+    const fillW = Math.max(1.5, (12 * pct) / 100).toFixed(1);
+    el.style.display = "inline-flex";
+    el.innerHTML =
+      `<svg viewBox="0 0 20 11" aria-hidden="true">` +
+      `<rect x="0.8" y="0.8" width="15.4" height="9.4" rx="2" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>` +
+      `<rect x="17" y="3.3" width="2" height="4.4" rx="0.8" fill="rgba(255,255,255,0.65)"/>` +
+      `<rect x="2.5" y="2.5" width="${esc(fillW)}" height="6" rx="1" fill="#ffffff"/>` +
+      `</svg>` +
+      `<span>${esc(pct)}%${chg ? "+" : ""}</span>`;
+  };
+
+  const tick = () => {
+    const n = new Date();
+    let h = n.getHours();
+    const ap = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    const hm = h + ":" + String(n.getMinutes()).padStart(2, "0");
+    const sec = ":" + String(n.getSeconds()).padStart(2, "0");
+    const dt = DAYS[n.getDay()] + " · " + MONS[n.getMonth()] + " " + n.getDate();
+
+    if (hm !== lastHm) {
+      lastHm = hm;
+      setText("el-hm", hm);
+      try {
+        if (typeof gsap !== "undefined" && !aodActive) {
+          gsap.fromTo($("el-hm"), { scale: 0.96, opacity: 0.72 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power2.out" });
+        }
+      } catch (_) {}
+    }
+    if (sec !== lastSec) {
+      lastSec = sec;
+      setText("el-sec", sec);
+    }
+    if (ap !== lastAmpm) { lastAmpm = ap; setText("el-ampm", ap); }
+    if (dt !== lastDate) { lastDate = dt; setText("el-date", dt); }
+
+    const offline = typeof pbLink !== "undefined" && pbLink.isOffline(10000);
+    const linkEl = $("el-link");
+    const linkTxt = offline ? "PC OFFLINE" : "STANDALONE CLOCK";
+    if (linkEl && linkTxt !== lastLinkTxt) {
+      lastLinkTxt = linkTxt;
+      linkEl.textContent = linkTxt;
+      linkEl.className = offline ? "pill warn" : "pill";
+      setText("el-mode", offline ? "DISCONNECTED · STANDBY SCREEN-OFF ARMED" : "CLIENT-ONLY LOCAL TIMEPIECE");
+    }
+    if (offline) wasOffline = true;
+  };
+
+  const initThree = () => {
+    try {
+      if (typeof THREE === "undefined") return;
+      const canvas = $("el-3d");
+      const wrap = $("el-wrap");
+      if (!canvas || !wrap || !canvas.getContext) return;
+      const gl = canvas.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
+      if (!gl) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false, powerPreference: "low-power" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.75));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 2.0, 0.1, 100);
+      camera.position.z = 6.2;
+
+      const wire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.35, 1)),
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.11 })
+      );
+      scene.add(wire);
+
+      const resize = () => {
+        const rect = wrap.getBoundingClientRect ? wrap.getBoundingClientRect() : { width: 800, height: 360 };
+        const w = Math.max(120, Math.round(rect.width || 800));
+        const h = Math.max(100, Math.round(rect.height || 360));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      resize();
+      if (window.addEventListener) window.addEventListener("resize", resize);
+
+      let lastTime = 0;
+      let rafId = 0;
+      let idleTimer = 0;
+      const schedule = (delayMs) => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        if (delayMs <= 16) {
+          if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(animate);
+        } else {
+          idleTimer = setTimeout(() => {
+            idleTimer = 0;
+            if (!(typeof document !== "undefined" && document.hidden) && typeof requestAnimationFrame === "function") {
+              rafId = requestAnimationFrame(animate);
+            }
+          }, delayMs);
+        }
+      };
+      const animate = (now) => {
+        rafId = 0;
+        if (typeof document !== "undefined" && document.hidden) return;
+        const dt = lastTime ? Math.min(0.18, Math.max(0.001, (now - lastTime) * 0.001)) : 0.05;
+        lastTime = now;
+        const mult = aodActive ? 0.25 : 1;
+        wire.rotation.y += dt * 0.12 * mult;
+        wire.rotation.x += dt * 0.05 * mult;
+        renderer.render(scene, camera);
+        const stepMs = Date.now() < fastUntil ? 16 : (aodActive ? 150 : 50);
+        schedule(stepMs);
+      };
+      const startLoop = () => {
+        if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+        if (!rafId && typeof requestAnimationFrame === "function" && !(typeof document !== "undefined" && document.hidden)) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(animate);
+        }
+      };
+      if (typeof document !== "undefined" && document.addEventListener) {
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+          } else {
+            fastUntil = Date.now() + 1800;
+            startLoop();
+          }
+        });
+      }
+      startLoop();
+    } catch (_) {}
+  };
+
+  if (typeof navigator !== "undefined" && navigator.getBattery) {
+    navigator.getBattery().then((b) => {
+      const update = () => renderBat(b.level * 100, b.charging);
+      update();
+      if (b.addEventListener) {
+        b.addEventListener("levelchange", update);
+        b.addEventListener("chargingchange", update);
+      }
+    }).catch(() => {});
+  }
+
+  tick();
+  setInterval(tick, 1000);
+  initThree();
+  if (document.querySelectorAll) pbFx.staggerIn(document.querySelectorAll(".fx-in"), { stagger: 0.05, duration: 0.45 });
+
+  if (typeof phonebox !== "undefined" && phonebox.on) {
+    phonebox.on("state", (s) => {
+      if (s && s.host) setText("el-host", String(s.host));
+      if (wasOffline && s && (s.pc || s.ts)) {
+        wasOffline = false;
+        if (phonebox.goto) phonebox.goto("home");
+      }
+    });
+    phonebox.on("push", (p) => {
+      if (p && p.fullscreen !== undefined && p.fullscreen !== null) {
+        const fs = p.fullscreen && typeof p.fullscreen === "object" && "data" in p.fullscreen
+          ? Boolean(p.fullscreen.data)
+          : Boolean(p.fullscreen);
+        animateAod(fs);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

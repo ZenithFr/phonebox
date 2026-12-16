@@ -1,0 +1,14 @@
+{
+  "mode": "monochrome",
+  "palette": {
+    "background": "#000000",
+    "surface": "#0b0b0b",
+    "text": "#ffffff",
+    "muted": "#a3a3a3",
+    "accent": "#ffffff",
+    "border": "#2e2e2e",
+    "red": "#f5f5f5",
+    "green": "#ffffff",
+    "yellow": "#d4d4d4"
+  }
+}

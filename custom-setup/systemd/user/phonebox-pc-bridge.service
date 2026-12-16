@@ -1,0 +1,12 @@
+[Unit]
+Description=PhoneBox PC bridge (desktop notifications to media + qBittorrent progress)
+After=phonebox.service graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/home/zenith/.local/bin/phonebox-pc-bridge
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

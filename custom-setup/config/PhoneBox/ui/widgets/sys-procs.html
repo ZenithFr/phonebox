@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- SHARED_CSS -->
+<style>
+  .wrap {
+    padding: 9px 14px;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+  .plist {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 4px;
+  }
+  .prow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 74px 48px 54px;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    min-width: 0;
+  }
+  .pname {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--nb-text);
+  }
+  .pbar {
+    height: 3.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .pfill {
+    height: 100%;
+    border-radius: 999px;
+    background: #ffffff;
+  }
+  .pcpu {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--nb-text);
+    text-align: right;
+  }
+  .pram {
+    font-size: 10px;
+    color: var(--nb-muted);
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="el-wrap">
+  <div class="hdr">
+    <span class="hdr-title"><span class="hdr-dot"></span><span>Processes</span></span>
+    <span class="pill" id="el-cnt">Waiting</span>
+  </div>
+  <div class="plist" id="el-list">
+    <div class="row" style="justify-content:center;gap:8px;flex:1">
+      <span class="loader-dots"><span class="loader-dot"></span><span class="loader-dot"></span><span class="loader-dot"></span></span>
+      <span class="muted" style="font-size:11px">Reading processes…</span>
+    </div>
+  </div>
+</div>
+<!-- VENDOR_GSAP -->
+<!-- VENDOR_ANIME -->
+<!-- SHARED_JS -->
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let lastHtml = "";
+  let lastCnt = "";
+  let firstPainted = false;
+
+  const fmtMb = (mb) => {
+    const n = Number(mb);
+    if (!Number.isFinite(n) || n <= 0) return "0M";
+    if (n >= 1024) return (n / 1024).toFixed(1) + "G";
+    return Math.round(n) + "M";
+  };
+
+  const render = (tp) => {
+    const listEl = $("el-list");
+    const cntEl = $("el-cnt");
+    if (!listEl) return;
+    if (!tp || tp.ok === false || !Array.isArray(tp.items) || !tp.items.length) {
+      if (cntEl && lastCnt !== "Wait") { lastCnt = "Wait"; cntEl.textContent = "Wait"; }
+      return;
+    }
+    const cntTxt = tp.total ? (Number(tp.total) + " total") : (tp.items.length + " top");
+    if (cntEl && lastCnt !== cntTxt) { lastCnt = cntTxt; cntEl.textContent = cntTxt; }
+
+    const html = tp.items.slice(0, 4).map((p) => {
+      if (!p || typeof p !== "object") return "";
+      const cpu = Math.max(0, Math.min(100, Number(p.cpu || 0)));
+      return (
+        `<div class="prow">` +
+          `<span class="pname trunc">${esc(p.name || "proc")}</span>` +
+          `<div class="pbar"><div class="pfill" style="width:${cpu.toFixed(1)}%"></div></div>` +
+          `<span class="pcpu mono tnum">${esc(cpu.toFixed(1))}%</span>` +
+          `<span class="pram mono tnum">${esc(fmtMb(p.rssMb))}</span>` +
+        `</div>`
+      );
+    }).join("");
+
+    if (html !== lastHtml) {
+      lastHtml = html;
+      listEl.innerHTML = html;
+      if (!firstPainted) {
+        firstPainted = true;
+        if (listEl.querySelectorAll) pbFx.staggerIn(listEl.querySelectorAll(".prow"), { stagger: 0.04, duration: 0.35 });
+      }
+    }
+  };
+
+  pbFx.pulseLoader($("el-wrap"));
+
+  if (typeof phonebox !== "undefined" && phonebox.on) {
+    phonebox.on("push", (p) => {
+      if (p && p.topprocs && p.topprocs.data !== undefined) {
+        render(p.topprocs.data);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
