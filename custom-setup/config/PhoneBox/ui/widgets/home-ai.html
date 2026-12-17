@@ -6,64 +6,16 @@
 <!-- SHARED_CSS -->
 <style>
   .wrap {
-    padding: 8px 14px;
-    gap: 2px;
+    padding: 0;
+    gap: 8px;
     justify-content: space-between;
-  }
-  .dots {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex: none;
-  }
-  .dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.22);
-  }
-  .dot.on {
-    background: #ffffff;
-  }
-  .q-mid {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-  }
-  .q-name {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--nb-text);
-  }
-  .q-pct {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--nb-text);
-    flex: none;
-  }
-  .q-bot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: 9.5px;
-    color: var(--nb-muted);
-  }
-  .agy-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 2px;
-    min-height: 0;
   }
   .rings {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: space-evenly;
-    gap: 6px;
+    gap: 10px;
     min-height: 0;
   }
   .acct {
@@ -73,85 +25,53 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
+    gap: 5px;
   }
   .svgbox {
     position: relative;
-    width: 34px;
-    height: 34px;
+    width: 48px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex: none;
   }
-  .svgbox svg {
-    width: 34px;
-    height: 34px;
-    transform: rotate(-90deg);
-    display: block;
-  }
+  .svgbox svg { width: 48px; height: 48px; transform: rotate(-90deg); display: block; }
   .rpct {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     color: var(--nb-text);
   }
   .aname {
-    font-size: 9.5px;
+    font-size: 11px;
     font-weight: 700;
     color: var(--nb-muted);
     line-height: 1.1;
     max-width: 100%;
     text-align: center;
   }
-  .aname.act {
-    color: #ffffff;
-  }
+  .aname.act { color: #ffffff; }
   .asub {
-    font-size: 8.5px;
+    font-size: 9px;
     color: var(--nb-muted);
-    line-height: 1.1;
+    line-height: 1.15;
     text-align: center;
     white-space: nowrap;
   }
-  .tok-bar {
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    padding-top: 3px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: 9.5px;
-    color: var(--nb-muted);
-    flex: none;
-  }
-  .tok-vals {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  .tok-vals b {
-    color: var(--nb-text);
-    font-weight: 700;
-  }
-  .oc-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 4px;
-    min-height: 0;
-  }
+  .q-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; }
+  .q-name { font-size: 14px; font-weight: 700; color: var(--nb-text); }
+  .q-pct { font-size: 12px; font-weight: 700; color: var(--nb-text); }
+  .q-bot { display: flex; justify-content: space-between; gap: 10px; font-size: 10px; color: var(--nb-muted); }
   .oc-hdr-r {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 9.5px;
+    gap: 8px;
+    font-size: 10px;
     color: var(--nb-muted);
     font-weight: 600;
     text-transform: none;
@@ -161,8 +81,8 @@
     flex: 1;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 3px;
+    justify-content: space-evenly;
+    gap: 4px;
     min-height: 0;
   }
   .oc-k {
@@ -172,44 +92,33 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 3px 1px;
-    border: 1px solid transparent;
-    border-radius: 7px;
-  }
-  .oc-k.act {
-    background: rgba(255, 255, 255, 0.13);
-    border: 1px solid rgba(255, 255, 255, 0.52);
+    gap: 4px;
+    padding: 4px 1px;
   }
   .oc-svg {
     position: relative;
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex: none;
   }
-  .oc-svg svg {
-    width: 28px;
-    height: 28px;
-    transform: rotate(-90deg);
-    display: block;
-  }
+  .oc-svg svg { width: 34px; height: 34px; transform: rotate(-90deg); display: block; }
   .oc-num {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 9.5px;
+    font-size: 10px;
     font-weight: 700;
     color: var(--nb-muted);
   }
   .oc-k.act .oc-num { color: #ffffff; }
   .oc-k.cool .oc-num { color: #737373; }
   .oc-sub {
-    font-size: 8.5px;
+    font-size: 9px;
     font-weight: 600;
     color: var(--nb-muted);
     line-height: 1.05;
@@ -217,13 +126,15 @@
   }
   .oc-k.act .oc-sub { color: #ffffff; font-weight: 700; }
   .oc-k.cool .oc-sub { color: #9e9e9e; font-weight: 700; }
+  .dots { display: inline-flex; gap: 4px; align-items: center; }
+  .dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); display: inline-block; }
+  .dot.on { background: #ffffff; }
 </style>
 </head>
 <body>
 <div class="wrap" id="el-wrap"></div>
 <!-- VENDOR_GSAP -->
 <!-- VENDOR_ANIME -->
-<!-- VENDOR_BKLIT -->
 <!-- SHARED_JS -->
 <script>
 (() => {
@@ -233,7 +144,7 @@
   let quotaData = null;
   let ocData = null;
   let tokData = null;
-  let slide = 0; // 0 = AGY, 1 = OpenCode
+  let slide = 0;
   let lastHtml = "";
   let lastMode = "";
 
@@ -256,9 +167,10 @@
 
   const renderQbitHtml = (d) => {
     const ts = Array.isArray(d.torrents) ? d.torrents : [];
+    const hdr = `<div class="hdr"><span class="hdr-title"><span class="hdr-dot"></span><span>${esc(Number(d.active || 0) > 1 ? "qBit · " + Number(d.active) : "qBit")}</span></span><span class="pill run">Active</span></div>`;
     if (!ts.length) {
       return (
-        `<div class="hdr"><span class="hdr-title"><span class="hdr-dot"></span><span>qBit</span></span><span class="pill run">Active</span></div>` +
+        hdr +
         `<div class="q-mid">` +
           `<div class="row"><span class="q-name trunc">Transferring…</span><span class="q-pct mono tnum">–</span></div>` +
           `<div class="bar"><div class="fill" style="width:0%"></div></div>` +
@@ -269,16 +181,13 @@
     const t = ts[0] || {};
     const pc = Math.max(0, Math.min(100, Number(t.progress || 0) * 100));
     const done = pc >= 99.95;
-    const pctTxt = (pc >= 99.95 || pc === 0 ? Math.round(pc) : pc.toFixed(1)) + "%";
-    const hdrL = Number(d.active || 0) > 1 ? `qBit (${Number(d.active)})` : "qBit";
-    const metaR = Number(d.dlSpeed || 0) > 0 ? "↓ " + fmtB(d.dlSpeed) + "/s" : (done ? "Done" : String(t.state || ""));
+    const pctTxt = (done || pc === 0 ? Math.round(pc) : pc.toFixed(1)) + "%";
     const spdTxt = done
       ? fmtB(t.size) + (Number(d.upSpeed || 0) > 0 ? " · ↑ " + fmtB(d.upSpeed) + "/s" : "")
       : fmtB(t.downloaded) + " / " + fmtB(t.size);
     const etaTxt = done ? (Number(d.total || 0) > 1 ? `${Number(d.total)} total` : "Seed") : "ETA " + fmtEta(t.eta);
-
     return (
-      `<div class="hdr"><span class="hdr-title"><span class="hdr-dot"></span><span>${esc(hdrL)}</span></span><span class="muted mono tnum">${esc(metaR)}</span></div>` +
+      hdr +
       `<div class="q-mid">` +
         `<div class="row"><span class="q-name trunc">${esc(t.name || "Torrent")}</span><span class="q-pct mono tnum">${esc(pctTxt)}</span></div>` +
         `<div class="bar"><div class="fill" style="width:${pc.toFixed(1)}%"></div></div>` +
@@ -289,7 +198,7 @@
 
   const renderAgyHtml = (hasBoth) => {
     const accts = (quotaData && Array.isArray(quotaData.accounts)) ? quotaData.accounts : [];
-    const r = 13.5;
+    const r = 17.5;
     const circ = 2 * Math.PI * r;
     const ringsHtml = accts.length
       ? accts.slice(0, 4).map((a) => {
@@ -297,15 +206,15 @@
           const pct = Math.max(0, Math.min(100, Number(a.pct ?? 0)));
           const off = circ * (1 - pct / 100);
           const col = ringStroke(pct, Boolean(a.active));
-          const w5 = a.fiveHour != null && Number.isFinite(Number(a.fiveHour)) ? `5h:${Math.round(Number(a.fiveHour))}%` : "";
-          const ww = a.weekly != null && Number.isFinite(Number(a.weekly)) ? `W:${Math.round(Number(a.weekly))}%` : "";
-          const sub = [w5, ww].filter(Boolean).join(" ") || (a.status || "–");
+          const w5 = a.fiveHour != null && Number.isFinite(Number(a.fiveHour)) ? `5h ${Math.round(Number(a.fiveHour))}%` : "";
+          const ww = a.weekly != null && Number.isFinite(Number(a.weekly)) ? `W ${Math.round(Number(a.weekly))}%` : "";
+          const sub = [w5, ww].filter(Boolean).join(" · ") || (a.status || "–");
           return (
             `<div class="acct">` +
               `<div class="svgbox">` +
-                `<svg viewBox="0 0 34 34">` +
-                  `<circle cx="17" cy="17" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="3.2"/>` +
-                  `<circle class="ring-prog" data-c="${circ.toFixed(2)}" data-to="${off.toFixed(2)}" cx="17" cy="17" r="${r}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>` +
+                `<svg viewBox="0 0 48 48">` +
+                  `<circle cx="24" cy="24" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="3.6"/>` +
+                  `<circle class="ring-prog" data-c="${circ.toFixed(2)}" data-to="${off.toFixed(2)}" cx="24" cy="24" r="${r}" fill="none" stroke="${col}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>` +
                 `</svg>` +
                 `<span class="rpct mono tnum">${Math.round(pct)}%</span>` +
               `</div>` +
@@ -314,28 +223,12 @@
             `</div>`
           );
         }).join("")
-      : `<div class="row" style="gap:8px"><span id="agy-shimmer" class="asub">Waiting for AGY quotas…</span></div>`;
+      : `<div class="row" style="gap:8px"><span class="asub">Waiting for AGY quotas…</span></div>`;
 
-    const src = (tokData && (tokData.total || tokData.agy)) || null;
-    const d1 = src && src.d1 ? src.d1 : null;
-    const d7 = src && src.d7 ? src.d7 : null;
-    const cachePct = d1 && Number(d1.total || 0) > 0 ? Math.round((100 * Number(d1.cache || 0)) / Number(d1.total)) + "%" : "–";
-    const d1Txt = d1 ? fmtTok(d1.total) : "–";
-    const d7Txt = d7 ? fmtTok(d7.total) : "–";
     const dots = hasBoth ? `<span class="dots"><span class="dot on"></span><span class="dot"></span></span>` : "";
-
     return (
-      `<div class="agy-wrap">` +
-        `<div class="rings">${ringsHtml}</div>` +
-        `<div class="tok-bar mono tnum">` +
-          `<div class="tok-vals">` +
-            `<span>1D <b>${esc(d1Txt)}</b></span>` +
-            `<span>7D <b>${esc(d7Txt)}</b></span>` +
-            `<span>Cache <b>${esc(cachePct)}</b></span>` +
-          `</div>` +
-          dots +
-        `</div>` +
-      `</div>`
+      `<div class="hdr"><span class="hdr-title"><span class="hdr-dot"></span><span>AGY Quota</span></span><span class="oc-hdr-r">${dots}</span></div>` +
+      `<div class="rings">${ringsHtml}</div>`
     );
   };
 
@@ -346,10 +239,8 @@
 
     if (!oc || !Array.isArray(oc.keys) || !oc.keys.length) {
       return (
-        `<div class="oc-wrap">` +
-          `<div class="hdr"><span class="hdr-title"><span class="hdr-dot"></span><span>ZEN</span></span><span class="oc-hdr-r"><span>No pool</span>${dots}</span></div>` +
-          `<div class="rings"><span class="loader-dots"><span class="loader-dot"></span><span class="loader-dot"></span></span><span class="asub">Waiting for OpenCode keys…</span></div>` +
-        `</div>`
+        `<div class="hdr"><span class="hdr-title"><span class="hdr-dot"></span><span>ZEN Keys</span></span><span class="oc-hdr-r">No pool ${dots}</span></div>` +
+        `<div class="rings"><span class="loader-dots"><span class="loader-dot"></span><span class="loader-dot"></span></span><span class="asub">Waiting for OpenCode keys…</span></div>`
       );
     }
 
@@ -363,7 +254,7 @@
     if (lat) metaBits.push(lat);
     if (Number(oc.busySessions || 0) > 0) metaBits.push(Number(oc.busySessions) + " busy");
 
-    const r = 10.5;
+    const r = 13;
     const circ = 2 * Math.PI * r;
     const DAILY_CAP = 360;
     const stripHtml = oc.keys.slice(0, 7).map((k) => {
@@ -380,9 +271,9 @@
       return (
         `<div class="oc-k ${cls}">` +
           `<div class="oc-svg">` +
-            `<svg viewBox="0 0 28 28">` +
-              `<circle cx="14" cy="14" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2.8"/>` +
-              `<circle class="ring-prog" data-c="${circ.toFixed(2)}" data-to="${off.toFixed(2)}" cx="14" cy="14" r="${r}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>` +
+            `<svg viewBox="0 0 34 34">` +
+              `<circle cx="17" cy="17" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="3"/>` +
+              `<circle class="ring-prog" data-c="${circ.toFixed(2)}" data-to="${off.toFixed(2)}" cx="17" cy="17" r="${r}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>` +
             `</svg>` +
             `<span class="oc-num mono tnum">${esc(k.slot ?? "")}</span>` +
           `</div>` +
@@ -392,13 +283,11 @@
     }).join("");
 
     return (
-      `<div class="oc-wrap">` +
-        `<div class="hdr">` +
-          `<span class="hdr-title"><span class="hdr-dot"></span><span>ZEN <span class="pill ${isCool ? "err" : "run"}" style="padding:1px 5px;font-size:8.5px">*${esc(oc.activeSlot ?? "?")} ${esc(oc.activeSuffix || "")}</span></span></span>` +
-          `<div class="oc-hdr-r mono tnum"><span>${esc(metaBits.join(" · "))}</span>${dots}</div>` +
-        `</div>` +
-        `<div class="oc-strip">${stripHtml}</div>` +
-      `</div>`
+      `<div class="hdr">` +
+        `<span class="hdr-title"><span class="hdr-dot"></span><span>ZEN ${esc(oc.activeSlot ?? "?")}${esc(oc.activeSuffix || "")}</span></span>` +
+        `<div class="oc-hdr-r mono tnum"><span>${esc(metaBits.join(" · "))}</span>${isCool ? `<span class="pill err">Cool</span>` : ""}${dots}</div>` +
+      `</div>` +
+      `<div class="oc-strip">${stripHtml}</div>`
     );
   };
 
@@ -424,14 +313,6 @@
       lastHtml = html;
       wrap.innerHTML = html;
       pbFx.pulseLoader(wrap);
-      const shim = $("agy-shimmer");
-      if (shim && typeof BklitUI !== "undefined" && BklitUI.ShimmeringText && BklitUI.createRoot) {
-        try {
-          BklitUI.createRoot(shim).render(
-            BklitUI.React.createElement(BklitUI.ShimmeringText, { text: "Waiting for AGY quotas…", duration: 1.4 })
-          );
-        } catch (_) {}
-      }
       if (switched) {
         if (wrap.querySelectorAll) pbFx.staggerIn(wrap.querySelectorAll(".acct, .oc-k, .q-mid"), { stagger: 0.04, duration: 0.36 });
         pbFx.drawRings(wrap);

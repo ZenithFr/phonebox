@@ -20,7 +20,7 @@ pure black-and-white (`#000000` / `#FFFFFF`) HUD and removes the background wall
 
 1. `home` — `home-clock`, `home-context`, `home-telemetry`, `home-ai`
 2. `system` — `sys-overview`, `sys-procs`, `sys-chart-cpu`, `sys-chart-net`
-3. `media` — `media-focus`, native `clock`, native `forecast`
+3. `media` — single full-width `media-focus` (flat artwork, metadata and PC audio/token/uptime stats)
 4. `clock` — standalone client-side `client-clock`
 
 ## Walls / background

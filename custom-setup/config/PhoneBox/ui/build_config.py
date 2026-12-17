@@ -211,10 +211,10 @@ def build_config(base_cfg: dict[str, Any], ui_dir: str = UI_DIR) -> dict[str, An
         **appearance,
         "style": "cards",
         "font": "custom",
-        "radius": 14,
+        "radius": 16,
         "gap": 12,
-        "padding": 12,
-        "pagePadding": 14,
+        "padding": 16,
+        "pagePadding": 16,
     }
     cfg["display"] = display
 
@@ -225,14 +225,14 @@ def build_config(base_cfg: dict[str, Any], ui_dir: str = UI_DIR) -> dict[str, An
             "icon": "◻",
             "enabled": True,
             "widgets": [
-                _html_widget("home-clock", 0, 0, 5, 4, compile_w("home-clock.html")),
+                _html_widget("home-clock", 0, 0, 5, 3, compile_w("home-clock.html")),
                 _html_widget(
-                    "home-context", 5, 0, 7, 4, compile_w("home-context.html")
+                    "home-context", 5, 0, 7, 3, compile_w("home-context.html")
                 ),
                 _html_widget(
-                    "home-telemetry", 0, 4, 6, 2, compile_w("home-telemetry.html")
+                    "home-telemetry", 0, 3, 6, 3, compile_w("home-telemetry.html")
                 ),
-                _html_widget("home-ai", 6, 4, 6, 2, compile_w("home-ai.html")),
+                _html_widget("home-ai", 6, 3, 6, 3, compile_w("home-ai.html")),
             ],
         },
         {
@@ -261,25 +261,7 @@ def build_config(base_cfg: dict[str, Any], ui_dir: str = UI_DIR) -> dict[str, An
             "icon": "◈",
             "enabled": True,
             "widgets": [
-                _html_widget("media-focus", 0, 0, 8, 6, compile_w("media-focus.html")),
-                {
-                    "id": "clock",
-                    "type": "clock",
-                    "x": 8,
-                    "y": 0,
-                    "w": 4,
-                    "h": 2,
-                    "options": {"status": False, "weather": True},
-                },
-                {
-                    "id": "forecast",
-                    "type": "forecast",
-                    "x": 8,
-                    "y": 2,
-                    "w": 4,
-                    "h": 4,
-                    "options": {"mode": "daily"},
-                },
+                _html_widget("media-focus", 0, 0, 12, 6, compile_w("media-focus.html")),
             ],
         },
         {

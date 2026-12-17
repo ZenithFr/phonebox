@@ -5,48 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- SHARED_CSS -->
 <style>
-  .wrap { padding: 12px 14px; gap: 8px; }
-  .legend { display: inline-flex; align-items: center; gap: 10px; font-size: 10px; white-space: nowrap; flex: none; }
-  .leg-i { display: inline-flex; align-items: center; gap: 4px; color: var(--nb-text); font-weight: 700; white-space: nowrap; }
-  .leg-s { width: 10px; height: 2px; background: #ffffff; display: inline-block; }
-  .leg-d { width: 10px; height: 0; border-top: 2px dashed #9e9e9e; display: inline-block; }
-  .chart-frame {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    overflow: hidden;
-  }
-  .chart-host {
-    width: 100%;
-    height: 100%;
-  }
+  .wrap { padding: 0; gap: 8px; }
+  .legend { display: inline-flex; align-items: center; gap: 12px; font-size: 11px; white-space: nowrap; flex: none; }
+  .leg-i { display: inline-flex; align-items: center; gap: 5px; color: var(--nb-text); font-weight: 700; white-space: nowrap; }
+  .leg-s { width: 12px; height: 2px; background: #ffffff; display: inline-block; }
+  .leg-d { width: 12px; height: 0; border-top: 2px dashed #9e9e9e; display: inline-block; }
+  .chart-frame { position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; }
+  #el-chart { width: 100%; height: 100%; display: block; }
   .y-cap {
     position: absolute;
-    left: 2px;
-    font-size: 9px;
+    left: 0;
+    font-size: 9.5px;
     line-height: 1;
-    color: rgba(255, 255, 255, 0.34);
+    color: rgba(255, 255, 255, 0.4);
     pointer-events: none;
     z-index: 2;
   }
-  .y-top { top: 2px; }
-  .y-bot { bottom: 2px; }
+  .y-top { top: 0; }
+  .y-bot { bottom: 0; }
   .ram-rail {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.08);
-    pointer-events: none;
+    position: relative;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+    flex: none;
   }
   .ram-rail-fill {
     height: 100%;
     width: 100%;
     transform-origin: left center;
     will-change: transform;
-    background: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.5);
     transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 </style>
@@ -61,95 +51,99 @@
     </span>
   </div>
   <div class="chart-frame">
-    <div class="chart-host" id="el-chart"></div>
+    <canvas id="el-chart"></canvas>
     <span class="y-cap y-top mono tnum" aria-hidden="true">100%</span>
     <span class="y-cap y-bot mono tnum" aria-hidden="true">0%</span>
   </div>
   <div class="ram-rail" aria-hidden="true"><div class="ram-rail-fill" id="el-ram-rail" style="transform:scaleX(0)"></div></div>
 </div>
-<!-- VENDOR_BKLIT -->
 <!-- SHARED_JS -->
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
   const MAX_POINTS = 90;
   const series = [];
-  let root = null;
-  let currentCpu = 0;
-  let isHidden = false;
+  const ramSeries = [];
 
-  const renderReact = () => {
-    try {
-      if (typeof BklitUI === "undefined" || !BklitUI.React || !BklitUI.createRoot) return;
-      const mount = $("el-chart");
-      if (!mount) return;
-      if (!root) root = BklitUI.createRoot(mount);
+  const draw = () => {
+    const canvas = $("el-chart");
+    if (!canvas || !canvas.getContext) return;
+    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: 400, height: 160 };
+    const w = Math.max(80, Math.round(rect.width || 400));
+    const h = Math.max(50, Math.round(rect.height || 160));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
 
-      const R = BklitUI.React;
-      const { LiveLineChart, LiveLine, Grid, ShimmeringText } = BklitUI;
+    const padR = 2, padT = 10, padB = 8, padL = 30;
+    const pw = Math.max(10, w - padL - padR);
+    const ph = Math.max(10, h - padT - padB);
 
-      if (!series.length) {
-        root.render(
-          R.createElement(
-            "div",
-            {
-              style: {
-                height: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "11px",
-                color: "var(--nb-muted)"
-              }
-            },
-            ShimmeringText
-              ? R.createElement(ShimmeringText, { text: "Streaming CPU telemetry…", duration: 1.4, paused: isHidden })
-              : "Streaming CPU telemetry…"
-          )
-        );
-        return;
-      }
+    ctx.strokeStyle = "rgba(255,255,255,0.08)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + (ph * i) / 3;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+    }
 
-      root.render(
-        R.createElement(
-          LiveLineChart,
-          {
-            data: series,
-            value: currentCpu,
-            dataKey: "value",
-            window: 45,
-            numXTicks: 5,
-            nowOffsetUnits: 0.35,
-            lerpSpeed: 0.08,
-            exaggerate: false,
-            yDomain: [0, 100],
-            paused: isHidden,
-            margin: { top: 6, right: 4, bottom: 2, left: 4 },
-            style: { width: "100%", height: "100%" }
-          },
-          R.createElement(Grid, { horizontal: true, vertical: false, numTicksRows: 3, stroke: "rgba(255,255,255,0.08)" }),
-          R.createElement(LiveLine, {
-            dataKey: "value",
-            stroke: "#ffffff",
-            strokeWidth: 1.8,
-            fill: true,
-            pulse: true,
-            dotSize: 3.5,
-            badge: false
-          })
-        )
-      );
-    } catch (_) {}
+    if (series.length < 2) {
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.font = "11px Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Waiting for telemetry…", padL + pw / 2, padT + ph / 2);
+      return;
+    }
+
+    const n = series.length;
+    const xAt = (i) => padL + (i / (MAX_POINTS - 1)) * pw;
+    const yAt = (v) => padT + ph * (1 - Math.max(0, Math.min(100, v)) / 100);
+
+    ctx.beginPath();
+    series.forEach((pt, i) => {
+      const x = xAt(i);
+      const y = yAt(pt);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    if (ramSeries.length > 1) {
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      ramSeries.forEach((pt, i) => {
+        const x = xAt(i);
+        const y = yAt(pt);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#9e9e9e";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const last = series[n - 1];
+    ctx.beginPath();
+    ctx.arc(xAt(n - 1), yAt(last), 3, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
   };
 
-  if (typeof document !== "undefined" && document.addEventListener) {
-    document.addEventListener("visibilitychange", () => {
-      isHidden = Boolean(document.hidden);
-      renderReact();
-    });
-  }
-
-  renderReact();
+  window.addEventListener("resize", draw);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
+  draw();
 
   if (typeof phonebox !== "undefined" && phonebox.on) {
     phonebox.on("state", (s) => {
@@ -160,13 +154,9 @@
 
       const cpu = Number.isFinite(Number(pc.cpu)) ? Math.max(0, Math.min(100, Number(pc.cpu))) : null;
       if (cpu != null) {
-        const t = Date.now() / 1000;
-        if (!series.length) {
-          series.push({ time: t - 2, value: cpu });
-        }
-        series.push({ time: t, value: cpu });
+        if (!series.length) series.push(cpu);
+        series.push(cpu);
         if (series.length > MAX_POINTS) series.shift();
-        currentCpu = cpu;
         const cEl = $("el-c");
         if (cEl) cEl.textContent = "CPU " + Math.round(cpu) + "%";
       }
@@ -178,9 +168,12 @@
           const frac = Math.max(0, Math.min(1, Number(pc.ramUsedGb) / Number(pc.ramTotalGb)));
           const rail = $("el-ram-rail");
           if (rail && rail.style) rail.style.transform = "scaleX(" + frac.toFixed(4) + ")";
+          if (!ramSeries.length) ramSeries.push(frac * 100);
+          ramSeries.push(frac * 100);
+          while (ramSeries.length > MAX_POINTS) ramSeries.shift();
         }
       }
-      renderReact();
+      draw();
     });
   }
 })();

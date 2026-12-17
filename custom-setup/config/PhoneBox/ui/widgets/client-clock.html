@@ -6,20 +6,10 @@
 <!-- SHARED_CSS -->
 <style>
   .wrap {
-    padding: 16px 20px;
+    padding: 0;
     gap: 12px;
     justify-content: space-between;
-    background: #000000;
-  }
-  .bg-3d {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.58;
-    will-change: transform, opacity;
+    background: none;
   }
   .top-row,
   .hero,
@@ -35,51 +25,45 @@
     flex: none;
   }
   .date-lg {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--nb-muted);
   }
   .top-r {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
   .bat {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: 11.5px;
+    gap: 6px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--nb-text);
   }
-  .bat svg {
-    width: 19px;
-    height: 11px;
-    display: block;
-  }
+  .bat svg { width: 20px; height: 11px; display: block; }
   .hero {
     flex: 1;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
     min-height: 0;
   }
   .clock-row {
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     line-height: 1;
     will-change: transform, opacity;
   }
   .hm {
-    font-size: clamp(72px, 38vh, 136px);
+    font-size: clamp(92px, 44vh, 160px);
     font-weight: 700;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.045em;
     color: #ffffff;
   }
   .clock-side {
@@ -87,40 +71,45 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
   }
   .ampm {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 800;
     letter-spacing: 0.14em;
     color: #ffffff;
   }
   .sec {
-    font-size: 28px;
+    font-size: 30px;
     font-weight: 600;
     color: var(--nb-muted);
+    font-variant-numeric: tabular-nums;
   }
   .bot-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    padding-top: 8px;
-    font-size: 10.5px;
+    gap: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 10px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
     color: var(--nb-muted);
     flex: none;
+  }
+  .bot-row .link-state {
+    color: var(--nb-muted);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
 </style>
 </head>
 <body>
 <div class="wrap" id="el-wrap">
-  <canvas class="bg-3d" id="el-3d" aria-hidden="true"></canvas>
-
   <div class="top-row fx-in" id="el-top">
     <span class="date-lg trunc" id="el-date">–</span>
     <div class="top-r">
-      <span class="pill" id="el-link">CLIENT CLOCK</span>
       <span class="bat mono tnum" id="el-bat" style="display:none"></span>
     </div>
   </div>
@@ -136,13 +125,11 @@
   </div>
 
   <div class="bot-row mono tnum fx-in" id="el-bot">
-    <span id="el-mode">STANDALONE LOCAL TIME</span>
-    <span><span id="el-host"></span> · <span id="el-tz">LOCAL</span></span>
+    <span class="link-state" id="el-link">Local time</span>
+    <span class="trunc"><span id="el-host">Local</span> · <span id="el-tz">LOCAL</span></span>
   </div>
 </div>
 <!-- VENDOR_GSAP -->
-<!-- VENDOR_ANIME -->
-<!-- VENDOR_THREE -->
 <!-- SHARED_JS -->
 <script>
 (() => {
@@ -181,16 +168,13 @@
       const bot = $("el-bot");
       const clock = $("el-clock");
       const side = $("el-side");
-      const canvas = $("el-3d");
       if (typeof gsap !== "undefined") {
         if (next) {
           gsap.to([top, bot], { opacity: 0, duration: 0.45, ease: "power2.inOut", overwrite: "auto" });
-          gsap.to(canvas, { opacity: 0.06, duration: 0.65, ease: "power2.out", overwrite: "auto" });
           gsap.to(side, { opacity: 0.3, duration: 0.45, overwrite: "auto" });
-          gsap.to(clock, { scale: 1.08, opacity: 0.48, duration: 0.78, ease: "power3.inOut", overwrite: "auto" });
+          gsap.to(clock, { scale: 1.06, opacity: 0.48, duration: 0.78, ease: "power3.inOut", overwrite: "auto" });
         } else {
           gsap.to([top, bot], { opacity: 1, duration: 0.45, ease: "power3.out", overwrite: "auto" });
-          gsap.to(canvas, { opacity: 0.58, duration: 0.6, overwrite: "auto" });
           gsap.to(side, { opacity: 1, duration: 0.4, overwrite: "auto" });
           gsap.to(clock, { scale: 1, opacity: 1, duration: 0.52, ease: "back.out(1.2)", overwrite: "auto" });
         }
@@ -236,105 +220,18 @@
         }
       } catch (_) {}
     }
-    if (sec !== lastSec) {
-      lastSec = sec;
-      setText("el-sec", sec);
-    }
+    if (sec !== lastSec) { lastSec = sec; setText("el-sec", sec); }
     if (ap !== lastAmpm) { lastAmpm = ap; setText("el-ampm", ap); }
     if (dt !== lastDate) { lastDate = dt; setText("el-date", dt); }
 
     const offline = typeof pbLink !== "undefined" && pbLink.isOffline(10000);
-    const linkEl = $("el-link");
-    const linkTxt = offline ? "PC OFFLINE" : "STANDALONE CLOCK";
-    if (linkEl && linkTxt !== lastLinkTxt) {
+    const linkTxt = offline ? "PC offline" : "Standalone clock";
+    if (linkTxt !== lastLinkTxt) {
       lastLinkTxt = linkTxt;
-      linkEl.textContent = linkTxt;
-      linkEl.className = offline ? "pill warn" : "pill";
-      setText("el-mode", offline ? "DISCONNECTED · STANDBY SCREEN-OFF ARMED" : "CLIENT-ONLY LOCAL TIMEPIECE");
+      const linkEl = $("el-link");
+      if (linkEl) linkEl.textContent = linkTxt;
     }
     if (offline) wasOffline = true;
-  };
-
-  const initThree = () => {
-    try {
-      if (typeof THREE === "undefined") return;
-      const canvas = $("el-3d");
-      const wrap = $("el-wrap");
-      if (!canvas || !wrap || !canvas.getContext) return;
-      const gl = canvas.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
-      if (!gl) return;
-
-      const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false, powerPreference: "low-power" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.75));
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(42, 2.0, 0.1, 100);
-      camera.position.z = 6.2;
-
-      const wire = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.35, 1)),
-        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.11 })
-      );
-      scene.add(wire);
-
-      const resize = () => {
-        const rect = wrap.getBoundingClientRect ? wrap.getBoundingClientRect() : { width: 800, height: 360 };
-        const w = Math.max(120, Math.round(rect.width || 800));
-        const h = Math.max(100, Math.round(rect.height || 360));
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-      };
-      resize();
-      if (window.addEventListener) window.addEventListener("resize", resize);
-
-      let lastTime = 0;
-      let rafId = 0;
-      let idleTimer = 0;
-      const schedule = (delayMs) => {
-        if (typeof document !== "undefined" && document.hidden) return;
-        if (delayMs <= 16) {
-          if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(animate);
-        } else {
-          idleTimer = setTimeout(() => {
-            idleTimer = 0;
-            if (!(typeof document !== "undefined" && document.hidden) && typeof requestAnimationFrame === "function") {
-              rafId = requestAnimationFrame(animate);
-            }
-          }, delayMs);
-        }
-      };
-      const animate = (now) => {
-        rafId = 0;
-        if (typeof document !== "undefined" && document.hidden) return;
-        const dt = lastTime ? Math.min(0.18, Math.max(0.001, (now - lastTime) * 0.001)) : 0.05;
-        lastTime = now;
-        const mult = aodActive ? 0.25 : 1;
-        wire.rotation.y += dt * 0.12 * mult;
-        wire.rotation.x += dt * 0.05 * mult;
-        renderer.render(scene, camera);
-        const stepMs = Date.now() < fastUntil ? 16 : (aodActive ? 150 : 50);
-        schedule(stepMs);
-      };
-      const startLoop = () => {
-        if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
-        if (!rafId && typeof requestAnimationFrame === "function" && !(typeof document !== "undefined" && document.hidden)) {
-          lastTime = 0;
-          rafId = requestAnimationFrame(animate);
-        }
-      };
-      if (typeof document !== "undefined" && document.addEventListener) {
-        document.addEventListener("visibilitychange", () => {
-          if (document.hidden) {
-            if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
-          } else {
-            fastUntil = Date.now() + 1800;
-            startLoop();
-          }
-        });
-      }
-      startLoop();
-    } catch (_) {}
   };
 
   if (typeof navigator !== "undefined" && navigator.getBattery) {
@@ -350,7 +247,6 @@
 
   tick();
   setInterval(tick, 1000);
-  initThree();
   if (document.querySelectorAll) pbFx.staggerIn(document.querySelectorAll(".fx-in"), { stagger: 0.05, duration: 0.45 });
 
   if (typeof phonebox !== "undefined" && phonebox.on) {

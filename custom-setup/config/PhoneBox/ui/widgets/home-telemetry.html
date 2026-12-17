@@ -7,44 +7,21 @@
 <style>
   .wrap {
     position: relative;
-    padding: 10px 14px;
-    gap: 6px;
-  }
-  .spark-host {
-    position: absolute;
-    top: 46%;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: auto;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .hdr, .cols {
-    position: relative;
-    z-index: 1;
-  }
-  .hdr-r {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    padding: 0;
+    gap: 8px;
+    justify-content: space-between;
   }
   .cols {
     flex: 1;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     min-height: 0;
   }
-  .col {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
+  .col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .lbl {
-    font-size: 8.5px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -52,49 +29,38 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    line-height: 1.1;
   }
   .val {
-    font-size: 16.5px;
+    font-size: 22px;
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1.05;
     color: var(--nb-text);
+    letter-spacing: -0.02em;
   }
   .val.warn { color: #d4d4d4; }
-  .val.hot {
-    color: #ffffff;
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 3px;
-  }
-  .sub {
-    font-size: 9.5px;
-    color: var(--nb-muted);
-    line-height: 1.15;
-  }
+  .val.hot { color: #ffffff; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .sub { font-size: 10.5px; color: var(--nb-muted); line-height: 1.2; }
   .net-v {
-    font-size: 10.5px;
+    font-size: 13px;
     font-weight: 700;
-    line-height: 1.28;
+    line-height: 1.3;
     color: var(--nb-text);
   }
-  .net-up {
-    color: var(--nb-muted);
-    font-weight: 600;
-  }
+  .net-up { color: var(--nb-muted); font-weight: 600; }
   .sw-pill {
     padding: 0 4px;
     border-radius: 4px;
-    font-size: 7.5px;
+    font-size: 8px;
     font-weight: 700;
     background: rgba(255, 255, 255, 0.16);
     color: #ffffff;
   }
+  .hdr-r { display: inline-flex; align-items: center; gap: 7px; }
 </style>
 </head>
 <body>
 <div class="wrap" id="el-wrap">
-  <div class="spark-host" id="el-spark" aria-hidden="true"></div>
-
   <div class="hdr">
     <span class="hdr-title"><span class="hdr-dot"></span><span>Telemetry</span></span>
     <span class="hdr-r">
@@ -127,18 +93,11 @@
   </div>
 </div>
 <!-- VENDOR_GSAP -->
-<!-- VENDOR_ANIME -->
-<!-- VENDOR_BKLIT -->
 <!-- SHARED_JS -->
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const MAX_SAMPLES = 36;
-  const samples = [];
   const cache = {};
-  let sparkRoot = null;
-  let sparkVal = 0;
-  let isHidden = false;
 
   const setText = (id, val) => {
     if (cache[id] === val) return;
@@ -146,54 +105,6 @@
     const el = $(id);
     if (el) el.textContent = val;
   };
-
-  const renderBklitSpark = () => {
-    try {
-      if (typeof BklitUI === "undefined" || !BklitUI.React || !BklitUI.createRoot) return;
-      const mount = $("el-spark");
-      if (!mount || samples.length < 2) return;
-      if (!sparkRoot) sparkRoot = BklitUI.createRoot(mount);
-
-      const R = BklitUI.React;
-      const { LiveLineChart, LiveLine } = BklitUI;
-      sparkRoot.render(
-        R.createElement(
-          LiveLineChart,
-          {
-            data: samples,
-            value: sparkVal,
-            dataKey: "value",
-            window: 38,
-            numXTicks: 4,
-            nowOffsetUnits: 0.3,
-            lerpSpeed: 0.08,
-            exaggerate: false,
-            yDomain: [0, 100],
-            idleMs: 75,
-            paused: isHidden,
-            margin: { top: 4, right: 2, bottom: 2, left: 2 },
-            style: { width: "100%", height: "100%", opacity: 0.34 }
-          },
-          R.createElement(LiveLine, {
-            dataKey: "value",
-            stroke: "#ffffff",
-            strokeWidth: 1.5,
-            fill: false,
-            pulse: false,
-            dotSize: 2.5,
-            badge: false
-          })
-        )
-      );
-    } catch (_) {}
-  };
-
-  if (typeof document !== "undefined" && document.addEventListener) {
-    document.addEventListener("visibilitychange", () => {
-      isHidden = Boolean(document.hidden);
-      renderBklitSpark();
-    });
-  }
 
   const render = (s) => {
     const pc = s && s.pc ? s.pc : null;
@@ -206,13 +117,6 @@
 
     if (pc && pc.cpu != null && Number.isFinite(Number(pc.cpu))) {
       const cpu = Math.max(0, Math.min(100, Number(pc.cpu)));
-      const nowSec = Date.now() / 1000;
-      if (!samples.length) samples.push({ time: nowSec - 2, value: cpu });
-      samples.push({ time: nowSec, value: cpu });
-      if (samples.length > MAX_SAMPLES) samples.shift();
-      sparkVal = cpu;
-      renderBklitSpark();
-
       const cpuEl = $("el-cpu");
       if (cpuEl) {
         pbFx.tweenNum("cpu", cpuEl, cpu, (v) => Math.round(v) + "%");

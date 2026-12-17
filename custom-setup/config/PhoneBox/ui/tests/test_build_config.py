@@ -188,10 +188,10 @@ class TestBuildConfig(unittest.TestCase):
                 {
                     "style": "cards",
                     "font": "custom",
-                    "radius": 14,
+                    "radius": 16,
                     "gap": 12,
-                    "padding": 12,
-                    "pagePadding": 14,
+                    "padding": 16,
+                    "pagePadding": 16,
                 },
             )
             # Unrelated display settings preserved
@@ -240,12 +240,11 @@ class TestBuildConfig(unittest.TestCase):
                     media_by_id["media-focus"]["w"],
                     media_by_id["media-focus"]["h"],
                 ),
-                (0, 0, 8, 6),
+                (0, 0, 12, 6),
             )
             self.assertIs(media_by_id["media-focus"]["options"]["swipe"], True)
             self.assertIs(media_by_id["media-focus"]["options"]["transparent"], False)
-            self.assertEqual(media_by_id["clock"]["type"], "clock")
-            self.assertEqual(media_by_id["forecast"]["type"], "forecast")
+            self.assertEqual(len(media_page["widgets"]), 1)
 
             # Page 4 (clock): standalone client-only clock page
             clock_page = pages[3]
