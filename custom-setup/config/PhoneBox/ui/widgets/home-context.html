@@ -7,15 +7,15 @@
 <style>
   .wrap {
     padding: 0;
-    gap: 10px;
+    gap: 8px;
     justify-content: flex-start;
   }
   .notif {
     display: none;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 8px 10px;
+    gap: 8px;
+    padding: 6px 9px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.09);
     border: 1px solid rgba(255, 255, 255, 0.28);
@@ -24,33 +24,35 @@
   }
   .notif.show { display: flex; }
   .notif-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-  .notif-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .notif-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .notif-sum { font-size: 12px; font-weight: 700; color: var(--nb-text); }
-  .notif-body { font-size: 10.5px; color: var(--nb-muted); line-height: 1.3; }
+  .notif-body { font-size: 11px; color: var(--nb-muted); line-height: 1.3; }
   .body {
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
+    overflow: hidden;
   }
   .body[data-mode="idle"] { justify-content: space-between; }
   .aw-card {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 8px 0;
+    gap: 2px;
+    padding: 6px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.09);
     min-width: 0;
   }
   .aw-card:first-child { padding-top: 0; }
+  .aw-card:last-child { padding-bottom: 0; border-bottom: 0; }
   .aw-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
   .aw-l { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
   .aw-r { display: flex; align-items: center; gap: 6px; flex: none; }
-  .aw-title { font-size: 13px; font-weight: 700; color: var(--nb-text); }
+  .aw-title { font-size: 13px; font-weight: 700; color: var(--nb-text); line-height: 1.15; }
   .aw-prog { font-size: 11px; color: var(--nb-text); opacity: 0.9; }
-  .aw-res { font-size: 10.5px; color: var(--nb-muted); line-height: 1.3; }
+  .aw-res { font-size: 11px; color: var(--nb-muted); line-height: 1.3; }
   .focus-strip {
     display: flex;
     align-items: center;
@@ -59,24 +61,23 @@
     min-width: 0;
   }
   .focus-win { font-size: 12.5px; font-weight: 600; color: var(--nb-text); flex: 1; }
-  .focus-cnt { font-size: 10px; flex: none; }
+  .focus-cnt { font-size: 11px; flex: none; }
   .media-box {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     min-width: 0;
-    height: 100%;
-    padding: 4px 0;
+    padding: 0;
   }
   .m-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .eq-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
   .eq-b { width: 2.5px; height: 14px; background: #ffffff; border-radius: 1px; transform-origin: bottom center; transform: scaleY(0.35); }
-  .m-title { font-size: 21px; font-weight: 700; color: var(--nb-text); line-height: 1.2; }
+  .m-title { font-size: 20px; font-weight: 700; color: var(--nb-text); line-height: 1.2; }
   .m-sub { font-size: 13px; color: var(--nb-muted); line-height: 1.3; margin-top: 3px; }
   .m-prog { display: flex; flex-direction: column; gap: 6px; }
-  .m-times { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--nb-muted); }
+  .m-times { display: flex; justify-content: space-between; font-size: 11px; color: var(--nb-muted); }
   .idle-box { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; justify-content: space-between; }
   .idle-wx {
     display: flex;
@@ -89,18 +90,23 @@
   .idle-wx-l { min-width: 0; }
   .idle-temp { font-size: 28px; font-weight: 700; line-height: 1; color: var(--nb-text); letter-spacing: -0.02em; }
   .idle-lbl { font-size: 11px; font-weight: 600; color: var(--nb-text); margin-top: 3px; }
-  .idle-meta { font-size: 10px; color: var(--nb-muted); text-align: right; line-height: 1.3; max-width: 55%; }
+  .idle-meta { font-size: 11px; color: var(--nb-muted); text-align: right; line-height: 1.3; max-width: 55%; }
   .idle-box.has-focus .idle-temp { font-size: 20px; }
   .idle-box.has-focus .idle-wx-l { display: flex; align-items: baseline; gap: 6px; }
-  .idle-box.has-focus .idle-lbl { display: inline; margin-top: 0; font-size: 10.5px; }
+  .idle-box.has-focus .idle-lbl { display: inline; margin-top: 0; font-size: 11px; }
   .idle-box.has-focus .idle-meta { display: none; }
   .idle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
   .stat-k { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--nb-muted); font-weight: 700; }
   .stat-v { font-size: 18px; font-weight: 700; color: var(--nb-text); margin-top: 2px; line-height: 1.1; }
-  .focus-strip .pill { padding: 1px 6px; font-size: 8.5px; }
+  .focus-strip .pill { padding: 1px 6px; font-size: 11px; }
   .focus-strip { gap: 7px; padding: 0; }
   .focus-win { font-size: 11.5px; }
-  .focus-cnt { font-size: 9.5px; }
+  .focus-cnt { font-size: 11px; }
+  .wrap.has-notif .idle-grid { display: none; }
+  .wrap.has-notif .idle-box { gap: 6px; }
+  .wrap.has-notif .media-box { gap: 6px; }
+  .wrap.has-notif .m-title { font-size: 18px; }
+  .wrap.has-notif .m-times { display: none; }
 </style>
 </head>
 <body>
@@ -170,6 +176,8 @@
     const nowSec = Date.now() / 1000;
     const exp = n && n.expiresAt != null ? Number(n.expiresAt) : null;
     const alive = Boolean(n && n.active === true && (exp == null || !Number.isFinite(exp) || nowSec < exp));
+    const wrap = $("el-wrap");
+    if (wrap && wrap.classList) wrap.classList.toggle("has-notif", alive);
 
     if (!alive) {
       if (lastNotifClass !== "notif") {
@@ -180,7 +188,7 @@
         lastNotifHtml = "";
         el.innerHTML = "";
       }
-      return;
+      return false;
     }
 
     if (exp != null && Number.isFinite(exp)) {
@@ -194,7 +202,6 @@
           `<span class="pill run">${esc(n.app || "Notice")}</span>` +
           `<span class="notif-sum trunc">${esc(n.summary || "")}</span>` +
         `</div>` +
-        (n.body ? `<div class="notif-body trunc">${esc(n.body)}</div>` : "") +
       `</div>`;
 
     const justShown = lastNotifClass !== "notif show";
@@ -207,6 +214,7 @@
       el.innerHTML = html;
       pbFx.staggerIn(el, { y: -8, duration: 0.36 });
     }
+    return true;
   };
 
   const setHeader = (title, badgeText, badgeCls) => {
@@ -254,7 +262,7 @@
   };
 
   const render = () => {
-    renderNotif();
+    const hasNotif = renderNotif();
 
     const items = (awData && awData.active !== false && Array.isArray(awData.items)) ? awData.items : [];
     if (items.length > 0) {
@@ -263,7 +271,7 @@
       const badgeCls = runningCount > 0 ? "pill run" : (awData && awData.movedAway ? "pill away" : "pill");
       setHeader("Agent Work", badgeTxt, badgeCls);
 
-      const cards = items.slice(0, 2).map((it) => {
+      const cards = items.slice(0, hasNotif ? 1 : 2).map((it) => {
         if (!it || typeof it !== "object") return "";
         const stRaw = String(it.status || "done").toLowerCase();
         const stPill = stRaw === "running" ? "run" : (stRaw === "error" || stRaw === "failed" ? "err" : "");
@@ -281,7 +289,7 @@
                 (it.ws != null ? `<span class="pill">WS ${esc(it.ws)}</span>` : "") +
                 (it.away ? `<span class="pill away">AWAY</span>` : "") +
                 `<span class="pill ${esc(stPill)}">${esc(stLbl)}</span>` +
-                (ago ? `<span class="muted mono tnum" style="font-size:10px">${esc(ago)}</span>` : "") +
+                (ago ? `<span class="muted mono tnum" style="font-size: 11px">${esc(ago)}</span>` : "") +
               `</div>` +
             `</div>` +
             (it.progress ? `<div class="aw-prog mono trunc">${esc(it.progress)}</div>` : "") +
@@ -289,7 +297,7 @@
           `</div>`
         );
       }).join("");
-      const focusStrip = items.length === 1 ? renderFocusBar() : "";
+      const focusStrip = !hasNotif && items.length === 1 ? renderFocusBar() : "";
       setBody(cards + focusStrip, "agent");
       return;
     }
@@ -303,11 +311,8 @@
       const dur = Number(m.durationSec ?? m.duration ?? 0);
       const pct = dur > 0 ? Math.max(0, Math.min(100, (pos / dur) * 100)) : 0;
       const sub = [m.artist, m.album].filter(Boolean).join(" — ") || "";
-      const appBadge = m.app ? `<span class="pill">${esc(m.app)}</span>` : "";
-      const eq = playing ? `<span class="eq-bars"><span class="eq-b"></span><span class="eq-b"></span><span class="eq-b"></span></span>` : "";
       const html =
         `<div class="media-box">` +
-          `<div class="m-meta">${appBadge}${eq}</div>` +
           `<div>` +
             `<div class="m-title trunc">${esc(m.title || "Unknown track")}</div>` +
             (sub ? `<div class="m-sub trunc">${esc(sub)}</div>` : "") +

@@ -40,7 +40,7 @@
   }
   .val.warn { color: #d4d4d4; }
   .val.hot { color: #ffffff; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-  .sub { font-size: 10.5px; color: var(--nb-muted); line-height: 1.2; }
+  .sub { font-size: 11px; color: var(--nb-muted); line-height: 1.2; }
   .net-v {
     font-size: 13px;
     font-weight: 700;
@@ -48,14 +48,6 @@
     color: var(--nb-text);
   }
   .net-up { color: var(--nb-muted); font-weight: 600; }
-  .sw-pill {
-    padding: 0 4px;
-    border-radius: 4px;
-    font-size: 8px;
-    font-weight: 700;
-    background: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
-  }
   .hdr-r { display: inline-flex; align-items: center; gap: 7px; }
 </style>
 </head>
@@ -76,7 +68,7 @@
       <div class="sub mono tnum trunc" id="el-temp">–</div>
     </div>
     <div class="col">
-      <div class="lbl">RAM <span class="sw-pill mono tnum" id="el-sw" style="display:none"></span></div>
+      <div class="lbl">RAM</div>
       <div class="val mono tnum" id="el-ram">–</div>
       <div class="sub mono tnum trunc" id="el-ram-tot">–</div>
     </div>
@@ -136,22 +128,6 @@
     } else {
       setText("el-ram", "–");
       setText("el-ram-tot", "–");
-    }
-
-    const swEl = $("el-sw");
-    const swVal = pc && pc.swapUsedGb != null ? Number(pc.swapUsedGb) : 0;
-    if (swEl) {
-      if (Number.isFinite(swVal) && swVal > 0.05) {
-        const swTxt = "SW " + fmtGb(swVal);
-        if (cache.sw !== swTxt) {
-          cache.sw = swTxt;
-          swEl.textContent = swTxt;
-          swEl.style.display = "inline-block";
-        }
-      } else if (cache.sw !== "none") {
-        cache.sw = "none";
-        swEl.style.display = "none";
-      }
     }
 
     setText("el-down", pc && pc.netDownBps != null ? "↓ " + fmtB(pc.netDownBps) + "/s" : "↓ –");
